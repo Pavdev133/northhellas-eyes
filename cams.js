@@ -228,6 +228,20 @@ window.NHE_CAMS = [
     blog: 'https://northellaseyes.blogspot.com/2025/04/olympus-view-olympus-view-litochoro.html'
   },
   {
+    id: 'litochoroplateia', region: 'central', ll: [40.1036, 22.5040], hls: 'https://mediawp.alphastream.eu/litoxoro/litoxoro/playlist.m3u8',
+    alt: 300, pop: [6664, 2021],
+    name: { el: 'Πλατεία Λιτοχώρου', en: 'Litochoro Square' },
+    area: { el: 'Πιερία', en: 'Pieria' },
+    view: {
+      el: 'Ζωντανά από την κεντρική πλατεία του Λιτοχώρου, στους πρόποδες του Ολύμπου.',
+      en: 'Live from the central square of Litochoro, at the foot of Mount Olympus.'
+    },
+    about: {
+      el: 'Το Λιτόχωρο είναι πόλη της Πιερίας με 6.664 κατοίκους (απογραφή 2021). Βρίσκεται στις ανατολικές απολήξεις του Ολύμπου, 23 χλμ. από την Κατερίνη και 92 χλμ. από τη Θεσσαλονίκη. Η πλατεία είναι η καρδιά της πόλης και η αφετηρία για τον Όλυμπο και το φαράγγι του Ενιπέα.',
+      en: 'Litochoro is a town in Pieria with 6,664 residents (2021 census), on the eastern foothills of Olympus, 23 km from Katerini and 92 km from Thessaloniki. Its square is the heart of the town and the starting point for Olympus and the Enipeas gorge.'
+    }
+  },
+  {
     id: 'nokat', fc: 'Nn3s', station: '2651792394', region: 'central', ll: [40.261872, 22.5958987], hls: 'https://mediacp.alphastream.eu/katerini/index.m3u8',
     windy: 1592169533, meteo: 'katerini', dir: 90, alt: 5, 
     name: { el: 'Ναυτικός Όμιλος Κατερίνης', en: 'Katerini Nautical Club' },

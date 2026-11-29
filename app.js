@@ -58,7 +58,7 @@
       'about.eyebrow': 'Η ιστορία μας', 'about.title1': 'Τρεις φίλοι,', 'about.title2': 'μία ιδέα',
       'about.p1': 'Τον Μάρτιο του 2020, τρεις φίλοι από τρεις διαφορετικούς επαγγελματικούς κόσμους συνέλαβαν την ιδέα της δημιουργίας ενός ενημερωτικού account στο Facebook, με στόχο τη δωρεάν και live ενημέρωση αγροτών, τουριστών και κάθε άλλου ενδιαφερόμενου για τις μετεωρολογικές συνθήκες στη Βόρεια Ελλάδα σε πραγματικό χρόνο.',
       'about.p2': 'Με γνώμονα την πρόθεσή τους να στηρίξουν, στο μέτρο που τους αναλογεί, την αγροτική παραγωγή, αλλά και να διευκολύνουν τις τουριστικές εισροές στη χώρα, ξεκίνησαν στις 15 Ιουνίου του 2022 το «northellas.eyes»: ένα δίκτυο μετεωρολογικών καμερών που εντάσσονται σταδιακά και δίνουν live εικόνα για τον καιρό σε διάφορες περιοχές της Βόρειας Ελλάδας.',
-      'about.p3': 'Η πρώτη κάμερα εγκαταστάθηκε στις 28 Απριλίου 2020 στη Λητή Θεσσαλονίκης και έπαιξε live σε φιλικό site .... Σήμερα το δίκτυο αριθμεί 29 κάμερες. Οι κάμερες αποτελούν μέρος του ευρύτερου δικτύου meteolive.gr, με διαχειριστή τον Χρήστο Δημητρούλη.',
+      'about.p3': 'Η πρώτη κάμερα εγκαταστάθηκε στις 28 Απριλίου 2020 στη Λητή Θεσσαλονίκης και έπαιξε live σε φιλικό site .... Σήμερα το δίκτυο αριθμεί 30 κάμερες. Οι κάμερες αποτελούν μέρος του ευρύτερου δικτύου meteolive.gr, με διαχειριστή τον Χρήστο Δημητρούλη.',
       'pillar.1t': 'Για τους αγρότες', 'pillar.1': 'Ο καιρός στο χωράφι, πριν βγεις από το σπίτι.',
       'pillar.2t': 'Για τους ταξιδιώτες', 'pillar.2': 'Χιόνι στο βουνό ή ήλιος στη θάλασσα; Δες πριν φύγεις.',
       'pillar.3t': 'Δωρεάν, πάντα', 'pillar.3': 'Χωρίς συνδρομές και χωρίς διαφημίσεις στην εικόνα.',
@@ -175,7 +175,7 @@
       'about.eyebrow': 'Our story', 'about.title1': 'Three friends,', 'about.title2': 'one idea',
       'about.p1': 'In March 2020, three friends from three different walks of life came up with the idea of a Facebook page offering free, live, real-time weather updates for Northern Greece, for farmers, tourists and anyone else who needs them.',
       'about.p2': 'Wanting to support farming in whatever way they could, and to make travel to the region easier, they launched “northellas.eyes” on 15 June 2022: a network of weather cameras, added one by one, that gives a live picture of the weather across Northern Greece.',
-      'about.p3': 'The first camera went up on 28 April 2020 in Liti, Thessaloniki, and streamed live on a friend’s website .... Today the network has 29 cameras. They are part of the wider meteolive.gr network run by Christos Dimitroulis.',
+      'about.p3': 'The first camera went up on 28 April 2020 in Liti, Thessaloniki, and streamed live on a friend’s website .... Today the network has 30 cameras. They are part of the wider meteolive.gr network run by Christos Dimitroulis.',
       'pillar.1t': 'For farmers', 'pillar.1': 'The weather over your fields before you leave the house.',
       'pillar.2t': 'For travellers', 'pillar.2': 'Snow on the mountain or sun at the beach? Check before you go.',
       'pillar.3t': 'Always free', 'pillar.3': 'No subscriptions and no ads over the picture.',
@@ -1512,7 +1512,7 @@
   // Which of the ΕΜΥ (Meteoalarm) regions each camera falls in.
   const EMY_AREA = {
     GR006: ['psarades', 'kastoria', 'kastorialake', 'nestorio', 'florina', 'xinonero', 'kastania', 'neraida'],
-    GR007: ['fotina', 'panteleimonas', 'platamonas', 'katerini', 'litochoro', 'nokat', 'neoiporoi', 'makrigialos', 'naousa',
+    GR007: ['fotina', 'panteleimonas', 'platamonas', 'katerini', 'litochoro', 'litochoroplateia', 'nokat', 'neoiporoi', 'makrigialos', 'naousa',
       'derveni', 'noth', 'kerkini', 'liti', 'afytos', 'palaiochori', 'ouranoupoli', 'agiosathanasios'],
     GR004: ['alexfaros', 'alexport', 'soufli', 'dikaia']
   };
@@ -1949,7 +1949,7 @@
 
     setInterval(refreshImages, REFRESH_MS);
     setInterval(renderMoon, 10 * 60 * 1000);
-    // The online check asks all 29 streams; start it after the page and its photos have loaded,
+    // The online check asks all 30 streams; start it after the page and its photos have loaded,
     // so it never competes with what the visitor sees first.
     const startChecks = () => {
       const go = () => { checkStatus(); setInterval(checkStatus, STATUS_MS); };
