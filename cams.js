@@ -228,7 +228,7 @@ window.NHE_CAMS = [
     blog: 'https://northellaseyes.blogspot.com/2025/04/olympus-view-olympus-view-litochoro.html'
   },
   {
-    id: 'litochoroplateia', region: 'central', ll: [40.1036, 22.5040], hls: 'https://mediawp.alphastream.eu/litoxoro/litoxoro/playlist.m3u8',
+    id: 'litochoroplateia', fc: 'c7gj', region: 'central', ll: [40.1036, 22.5040], hls: 'https://mediawp.alphastream.eu/litoxoro/litoxoro/playlist.m3u8',
     alt: 300, pop: [6664, 2021],
     name: { el: 'Πλατεία Λιτοχώρου', en: 'Litochoro Square' },
     area: { el: 'Πιερία', en: 'Pieria' },
