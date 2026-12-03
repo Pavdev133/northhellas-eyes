@@ -229,7 +229,7 @@ window.NHE_CAMS = [
   },
   {
     id: 'litochoroplateia', fc: 'c7gj', region: 'central', ll: [40.1036, 22.5040], hls: 'https://mediawp.alphastream.eu/litoxoro/litoxoro/playlist.m3u8',
-    alt: 300, pop: [6664, 2021],
+    windy: 1793920247, alt: 300, pop: [6664, 2021],
     name: { el: 'Πλατεία Λιτοχώρου', en: 'Litochoro Square' },
     area: { el: 'Πιερία', en: 'Pieria' },
     view: {
