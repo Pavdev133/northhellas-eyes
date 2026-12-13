@@ -264,7 +264,8 @@
   const t = (k) => T[lang][k] ?? T.el[k] ?? k;
   const L = (o) => (o ? o[lang] || o.el : '');
   const locale = () => (lang === 'el' ? 'el-GR' : 'en-GB');
-  const num = (n) => Number(n).toLocaleString(locale());
+  const numFmt = {};
+  const num = (n) => (numFmt[lang] ||= new Intl.NumberFormat(locale())).format(Number(n));
   const m = () => (lang === 'el' ? 'μ' : 'm');
   const dirName = (deg) => t('dirs')[Math.round(((deg % 360) + 360) % 360 / 45) % 8];
 
@@ -764,7 +765,7 @@
     };
     $('#chipFav').hidden = !favs.size;
     Object.entries(counts).forEach(([id, n]) => { $('#' + id).textContent = n; });
-    movePill();
+    requestAnimationFrame(movePill); // measure after the page has laid out once, not in the middle of rendering
   }
   function movePill() {
     const on = $('#chips .chip.is-on');
@@ -812,6 +813,16 @@
   const REGION_SLUG_EN = { west: 'western-macedonia', central: 'central-macedonia', east: 'eastern-macedonia-thrace' };
   function renderRegions() {
     const box = $('#regionCards');
+    // The cards are already in the HTML (scripts/build-seo.mjs writes them), so they show before this script runs:
+    // just wire them up. They are only drawn here when missing.
+    const prebuilt = $$('.region', box);
+    if (prebuilt.length === 3 && !renderRegions.done) {
+      renderRegions.done = true;
+      prebuilt.forEach((b) => wireRegion(b, b.dataset.region));
+      observeReveals();
+      return;
+    }
+    renderRegions.done = true;
     box.innerHTML = '';
     const keys = { west: 'rw', central: 'rc', east: 're' };
     ['west', 'central', 'east'].forEach((r, i) => {
@@ -835,15 +846,18 @@
         li.textContent = shorts.indexOf(shorts[j]) !== shorts.lastIndexOf(shorts[j]) ? L(c.name).split(' – ')[1] : shorts[j];
         ul.appendChild(li);
       });
-      const go = () => {
-        setFilter(r);
-        $('#cams').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-      };
-      b.addEventListener('click', (e) => { if (!e.target.closest('.region__link')) go(); });
-      b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); go(); } });
+      wireRegion(b, r);
       box.appendChild(b);
     });
     observeReveals();
+  }
+  function wireRegion(b, r) {
+    const go = () => {
+      setFilter(r);
+      $('#cams').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
+    };
+    b.addEventListener('click', (e) => { if (!e.target.closest('.region__link')) go(); });
+    b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); go(); } });
   }
 
   function renderRecords() {
@@ -1405,6 +1419,14 @@
 
   // ── Motion ──────────────────────────────────────────────
   let revealIO = null;
+  function lazyNewsPhoto() {
+    const box = $('#news');
+    if (!box) return;
+    if (!('IntersectionObserver' in window)) { box.classList.add('is-near'); return; }
+    const io = new IntersectionObserver((en) => { if (en.some((e) => e.isIntersecting)) { io.disconnect(); box.classList.add('is-near'); } }, { rootMargin: '800px 0px' });
+    io.observe(box);
+  }
+
   function observeReveals() {
     const items = $$('.reveal:not(.in)');
     if (!('IntersectionObserver' in window) || reduced) { items.forEach((el) => el.classList.add('in')); return; }
@@ -1515,7 +1537,7 @@
       tl.style.setProperty('--p', p.toFixed(3));
     };
     addEventListener('scroll', () => { if (!ticking) { ticking = true; requestAnimationFrame(run); } }, { passive: true });
-    run();
+    requestAnimationFrame(run);
 
     const links = $$('#nav a');
     const io = new IntersectionObserver((entries) => entries.forEach((en) => {
@@ -1703,22 +1725,23 @@
   }
 
   // ── Language ────────────────────────────────────────────
-  function applyLang() {
+  // Below-the-fold parts are filled in once the first screen is up (idle time), so the page shows sooner.
+  const idle = (fn) => (window.requestIdleCallback ? requestIdleCallback(fn, { timeout: 1200 }) : setTimeout(fn, 200));
+  function applyLang(first) {
     document.documentElement.lang = lang;
-    $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+    // the HTML already holds the right language (/ Greek, /en/ English): only touch what differs
+    $$('[data-i18n]').forEach((el) => { const v = t(el.dataset.i18n); if (el.textContent !== v) el.textContent = v; });
     $$('[data-i18n-ph]').forEach((el) => { el.placeholder = t(el.dataset.i18nPh); });
     document.title = lang === 'el'
       ? 'Northellas.eyes | Κάμερες Ελλάδα live · Ζωντανές κάμερες καιρού'
       : 'Northellas.eyes | Greece live webcams · Weather cams in Northern Greece';
     renderGrid();
     renderRegions();
-    renderRecords();
-    renderMarquees();
     updateChips();
     if (viewer.open && current) fillViewerText(current);
     if (camMap) mapLang();
-    renderGallery();
-    renderMoon();
+    const later = () => { renderRecords(); renderMarquees(); renderGallery(); renderMoon(); };
+    if (first) idle(later); else later();
     if (emyList.length) renderEmy();
     stampRefresh();
   }
@@ -1893,9 +1916,12 @@
     $('#heroCount').textContent = CAMS.length;
     $('#statCams').dataset.count = CAMS.length;
 
-    applyLang();
+    applyLang(true);
     intro();
-    starfield();
+    lazyNewsPhoto();
+    // the star sky starts after the page has loaded, so it doesn't compete with the first paint
+    if (document.readyState === 'complete') idle(starfield);
+    else addEventListener('load', () => idle(starfield), { once: true });
     if (!reduced) parallax();
     onScroll();
     magnetic();

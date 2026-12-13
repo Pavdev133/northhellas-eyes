@@ -33,7 +33,7 @@
   <meta name="mobile-web-app-capable" content="yes">
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
   <meta name="apple-mobile-web-app-title" content="Northellas.eyes">
-  <link rel="preload" as="image" href="/img/logo-256.webp" type="image/webp">
+  <link rel="preload" as="image" href="/img/logo-256.webp" imagesrcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" type="image/webp" fetchpriority="high">
   <link rel="preconnect" href="https://mediacp.alphastream.eu" crossorigin>
   <link rel="preconnect" href="https://mediawp.alphastream.eu" crossorigin>
   <link rel="preconnect" href="https://images-webcams.windy.com">
@@ -41,14 +41,14 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261213b">
-  <script>document.documentElement.classList.add('js');</script>
+  <link rel="stylesheet" href="/styles.css?v=20261213e">
+  <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true">
     <div class="intro__logo">
       <span class="intro__ring"></span>
-      <img src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="168" height="168" alt="">
+      <img src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="168" height="168" alt="" fetchpriority="high">
       <span class="intro__shutter"></span>
     </div>
     <span>Northellas<b>.eyes</b></span>
@@ -117,7 +117,7 @@
         </div>
 
         <div class="hero__regions" id="regions">
-          <div class="regions regions--hero" id="regionCards"></div>
+          <div class="regions regions--hero" id="regionCards"><!-- SEO:REGIONS --><div role="button" tabindex="0" class="region region--west reveal" data-region="west" style="--d: 0s;"><div class="region__art"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 120 L60 70 L110 100 L170 40 L230 95 L290 60 L350 105 L400 80 V200 H0Z" fill="#1a2747" opacity=".8"/><path d="M0 150 C80 140 140 160 200 150 S320 135 400 150 V200 H0Z" fill="#3c5a8a" opacity=".55"/><path d="M0 170 C100 160 180 178 260 168 S360 160 400 170 V200 H0Z" fill="#101a33"/></svg></div><div class="region__num">8<small>cameras</small></div><h3>Western Macedonia</h3><p>Lakes and mountains: Prespes, Kastoria’s Lake Orestiada, Mount Grammos, snowy Florina and Lake Polyfytos.</p><ul><li>Psarades</li><li>Doltso, Kastoria</li><li>Lake Kastoria</li><li>Nestorio</li><li>Florina</li><li>Xino Nero</li><li>Kastania Servion</li><li>Neraida</li></ul><span class="region__go">See the cameras <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><a class="region__link" href="/en/regions/western-macedonia/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>Link</a></div><div role="button" tabindex="0" class="region region--central reveal" data-region="central" style="--d: 0.12s;"><div class="region__art"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 130 L80 100 L150 60 L185 25 L205 45 L230 15 L260 50 L320 90 L400 110 V200 H0Z" fill="#1d2a4f"/><path d="M185 25 L205 45 L230 15 L245 32 L228 40 L205 58 L192 42Z" fill="#e8eeff" opacity=".7"/><path d="M0 165 C90 155 170 172 250 160 S350 150 400 160 V200 H0Z" fill="#0f1a35"/></svg></div><div class="region__num">18<small>cameras</small></div><h3>Central Macedonia</h3><p>Mount Olympus from four sides, the Thermaic Gulf, Thessaloniki, Lake Kerkini, Kaimaktsalan and the seas of Chalkidiki.</p><ul><li>Olympus</li><li>Olympus South</li><li>Platamonas Castle</li><li>Katerini</li><li>Litochoro</li><li>Litochoro Square</li><li>Katerini Nautical Club</li><li>Neoi Poroi</li><li>Makrygialos</li><li>Naousa</li><li>Derveni</li><li>Kalamaria</li><li>Lithotopos</li><li>Liti</li><li>Afytos</li><li>Palaiochori</li><li>Ouranoupoli</li><li>Old Agios Athanasios</li></ul><span class="region__go">See the cameras <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><a class="region__link" href="/en/regions/central-macedonia/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>Link</a></div><div role="button" tabindex="0" class="region region--east reveal" data-region="east" style="--d: 0.24s;"><div class="region__art"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 140 L70 120 L130 135 L200 110 L270 128 L340 105 L400 120 V200 H0Z" fill="#17325a" opacity=".85"/><rect x="300" y="78" width="10" height="46" fill="#e8eeff" opacity=".85"/><path d="M296 78 L314 78 L305 66Z" fill="#ffb24a"/><path d="M0 160 C100 152 200 170 300 158 S380 152 400 158 V200 H0Z" fill="#0f1f3d"/></svg></div><div class="region__num">4<small>cameras</small></div><h3>E. Macedonia &amp; Thrace</h3><p>Thrace up to the border: Alexandroupoli’s lighthouse and port, Soufli, the town of silk, and Dikaia in Evros.</p><ul><li>Lighthouse</li><li>Port</li><li>Soufli</li><li>Dikaia</li></ul><span class="region__go">See the cameras <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></span><a class="region__link" href="/en/regions/eastern-macedonia-thrace/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>Link</a></div><!-- /SEO:REGIONS --></div>
         </div>
       </div>
 
@@ -483,6 +483,6 @@
   <script src="/gallery.js?v=20261009e" defer></script>
   <script src="/moon.js?v=20261010a" defer></script>
   <script src="/sun.js?v=20261213a" defer></script>
-  <script src="/app.js?v=20261213b" defer></script>
+  <script src="/app.js?v=20261213e" defer></script>
 </body>
 </html>

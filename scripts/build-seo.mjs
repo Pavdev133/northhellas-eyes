@@ -474,6 +474,30 @@ function enHome(html) {
   return html;
 }
 
+// Homepage region cards, written into the HTML so they show before app.js runs (same markup as renderRegions in app.js).
+const APP = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8');
+const fromApp = (re, what) => { const m = APP.match(re); if (!m) throw new Error(what + ' not found in app.js'); return vm.runInNewContext('(' + m[1] + ')', {}); };
+const T_APP = fromApp(/const T = (\{[\s\S]*?\n  \});/, 'T');
+const ART = fromApp(/const regionArt = (\{[\s\S]*?\n  \});/, 'regionArt');
+const ARROW = fromApp(/const arrowSvg = ('[^']*');/, 'arrowSvg');
+const LINK_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>';
+function regionCards(lang) {
+  const tt = (k) => T_APP[lang][k] ?? T_APP.el[k] ?? k;
+  const keys = { west: 'rw', central: 'rc', east: 're' };
+  return ['west', 'central', 'east'].map((r, i) => {
+    const cams = CAMS.filter((c) => c.region === r);
+    const shorts = cams.map((c) => c.name[lang].split(' – ')[0]);
+    const lis = cams.map((c, j) => `<li>${esc(shorts.indexOf(shorts[j]) !== shorts.lastIndexOf(shorts[j]) ? c.name[lang].split(' – ')[1] : shorts[j])}</li>`).join('');
+    const href = lang === 'en' ? enRegionUrl(r) : regionUrl(r);
+    return `<div role="button" tabindex="0" class="region region--${r} reveal" data-region="${r}" style="--d: ${i * .12}s;"><div class="region__art">${ART[r]}</div>`
+      + `<div class="region__num">${cams.length}<small>${esc(tt('regions.cams'))}</small></div>`
+      + `<h3>${esc(tt('region.' + r))}</h3><p>${esc(tt(keys[r] + '.text'))}</p><ul>${lis}</ul>`
+      + `<span class="region__go">${esc(tt('regions.go'))} ${ARROW}</span>`
+      + `<a class="region__link" href="${href}">${LINK_SVG}${esc(tt('regions.link'))}</a></div>`;
+  }).join('');
+}
+const putRegions = (html, lang) => html.replace(/(<!-- SEO:REGIONS -->)[\s\S]*?(<!-- \/SEO:REGIONS -->)/, `$1${regionCards(lang)}$2`);
+
 // ── Write everything ────────────────────────────────────────────
 const write = (rel, s) => {
   const f = path.join(ROOT, rel);
@@ -517,9 +541,9 @@ ${urls.map(([u, p, f]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastm
 const indexFile = path.join(ROOT, 'index.html');
 const html = fs.readFileSync(indexFile, 'utf8');
 const block = Object.keys(REGIONS).map((r) => `        <div><h3 data-i18n="region.${r}">${esc(REGIONS[r].el)}</h3><ul>${CAMS.filter((c) => c.region === r).map((c) => `<li><a href="${url(c)}">${esc(c.name.el)}</a></li>`).join('')}</ul></div>`).join('\n');
-const out = html.replace(/(<!-- SEO:CAMS -->)[\s\S]*?(<!-- \/SEO:CAMS -->)/, `$1\n${block}\n        $2`);
+const out = putRegions(html.replace(/(<!-- SEO:CAMS -->)[\s\S]*?(<!-- \/SEO:CAMS -->)/, `$1\n${block}\n        $2`), 'el');
 if (out === html && !html.includes('<!-- SEO:CAMS -->')) throw new Error('SEO:CAMS markers missing in index.html');
 fs.writeFileSync(indexFile, out);
-write('en/index.html', enHome(out));
+write('en/index.html', putRegions(enHome(out), 'en'));
 
 console.log(`Built ${CAMS.length} camera pages, kameres/index.html, sitemap.xml (${urls.length} urls)`);
