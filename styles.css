@@ -477,6 +477,16 @@ a.cammap__msg { color: var(--glacier); }
 .mapstyle { display: flex; gap: 2px; padding: 3px; border-radius: 11px; background: rgba(7, 13, 26, .82); border: 1px solid var(--line); backdrop-filter: blur(6px); }
 .mapstyle button { padding: 6px 10px; border: 0; border-radius: 8px; background: none; color: var(--mist); font: 600 12px/1.2 var(--ui); }
 .mapstyle button.is-on { background: var(--glacier); color: var(--ink); }
+/* Rain radar / lightning switches, bottom-left of the camera map */
+.mapwx { display: flex; flex-direction: column; gap: 4px; padding: 4px; border-radius: 12px; background: rgba(7, 13, 26, .82); border: 1px solid var(--line); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); }
+.mapwx button { display: flex; align-items: center; gap: 7px; padding: 6px 10px 6px 8px; border: 0; border-radius: 8px; background: none; color: var(--mist); font: 600 12px/1.2 var(--ui); text-align: left; cursor: pointer; }
+.mapwx button small { margin-left: auto; padding-left: 8px; font-weight: 500; font-size: 11px; opacity: .8; font-variant-numeric: tabular-nums; }
+.mapwx button.is-on { background: rgba(78, 171, 232, .18); color: var(--snow); }
+.mapwx i { width: 12px; height: 12px; border-radius: 3px; flex: none; opacity: .45; }
+.mapwx .is-on i { opacity: 1; }
+.mapwx__rain { background: linear-gradient(135deg, #9be7ff, #2f7bff 55%, #ffe14d); }
+.mapwx__bolt { background: #ffd84a; clip-path: polygon(55% 0, 15% 58%, 45% 58%, 35% 100%, 85% 38%, 55% 38%, 70% 0); border-radius: 0 !important; }
+.leaflet-wxPane-pane img, .cammap .leaflet-pane.leaflet-wxPane-pane { pointer-events: none; }
 .pin { position: relative; }
 .pin__dot {
   position: absolute; inset: 5px; border-radius: 50%; background: var(--glacier);

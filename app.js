@@ -45,6 +45,7 @@
       'map.load': 'Φόρτωση χάρτη', 'map.records': 'Ξεχωριστά σημεία του δικτύου',
       'map.loading': 'Φόρτωση χάρτη…', 'map.hint': 'Πάτησε μια κουκκίδα για να ανοίξεις την κάμερα.',
       'map.hintTouch': 'Πάτησε τον χάρτη για να τον μετακινήσεις, ή μια κουκκίδα για να ανοίξεις την κάμερα.',
+      'map.wx.radar': 'Ραντάρ βροχής', 'map.wx.bolt': 'Κεραυνοί', 'map.wx.none': 'Δεν φορτώνει τώρα', 'map.wx.live': 'ζωντανά',
       'map.style.sat': 'Δορυφόρος', 'map.style.topo': 'Ανάγλυφο', 'map.style.dark': 'Σκούρος',
       'map.open': 'Άνοιγμα κάμερας', 'map.fail': 'Ο χάρτης δεν φόρτωσε. Άνοιξέ τον στο Google Maps',
       'rec.high': 'Η ψηλότερη', 'rec.first': 'Η πρώτη', 'rec.west': 'Η δυτικότερη', 'rec.east': 'Η ανατολικότερη', 'rec.north': 'Η βορειότερη',
@@ -165,6 +166,7 @@
       'map.load': 'Load map', 'map.records': 'Network highlights',
       'map.loading': 'Loading map…', 'map.hint': 'Tap a dot to open that camera.',
       'map.hintTouch': 'Tap the map to move it, or tap a dot to open that camera.',
+      'map.wx.radar': 'Rain radar', 'map.wx.bolt': 'Lightning', 'map.wx.none': 'Not available now', 'map.wx.live': 'live',
       'map.style.sat': 'Satellite', 'map.style.topo': 'Terrain', 'map.style.dark': 'Dark',
       'map.open': 'Open camera', 'map.fail': 'The map didn’t load. Open it on Google Maps',
       'rec.high': 'Highest', 'rec.first': 'First', 'rec.west': 'Westernmost', 'rec.east': 'Easternmost', 'rec.north': 'Northernmost',
@@ -1343,6 +1345,7 @@
     };
     switcher.addTo(map);
     mapSwitch = switcher;
+    mapWeather(Lf, map);
     map.attributionControl.setPrefix('<a href="https://leafletjs.com">Leaflet</a>');
     const placed = CAMS.filter((c) => c.ll);
     placed.forEach((cam) => {
@@ -1374,6 +1377,83 @@
     camMap = map;
   }
 
+  // ── Rain radar + lightning over the camera map ──
+  // Radar: RainViewer (free, past 2 h in 10-min frames, tiles up to zoom 7, stretched above that).
+  // Lightning: EUMETSAT's MTG Lightning Imager (geostationary satellite), Accumulated Flash Area, every 5 min.
+  const RADAR_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
+  const LI_WMS = 'https://view.eumetsat.int/geoserver/wms';
+  let wxCtl = null;
+  function mapWeather(Lf, map) {
+    map.createPane('wxPane').style.zIndex = 350; // above the basemap and its labels, under the pins
+    const on = { radar: true, bolt: true, ...(JSON.parse(store.get('nhe-map-wx') || '{}')) };
+    const state = { radar: { layer: null, time: null, fail: false }, bolt: { layer: null, time: null, fail: false } };
+    const hm = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
+
+    function radar() {
+      if (!on.radar) return;
+      getJson(RADAR_JSON).then((d) => {
+        const past = d.radar && d.radar.past;
+        const f = past && past[past.length - 1];
+        if (!f) throw new Error('no frame');
+        const url = `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`;
+        const old = state.radar.layer;
+        const layer = Lf.tileLayer(url, { pane: 'wxPane', opacity: .75, maxNativeZoom: 7, maxZoom: 16, attribution: '<a href="https://www.rainviewer.com/" target="_blank" rel="noopener">RainViewer</a>' });
+        if (on.radar) layer.addTo(map);
+        if (old) layer.once('load', () => map.removeLayer(old));
+        state.radar = { layer, time: new Date(f.time * 1000), fail: false };
+        draw();
+      }).catch(() => { state.radar.fail = true; draw(); });
+    }
+    function bolt() {
+      if (!on.bolt) return;
+      // the newest 5-minute image (the server picks the latest time); the stamp only busts the cache
+      const stamp = Math.floor(Date.now() / 300000);
+      state.bolt.fail = false;
+      if (state.bolt.layer) state.bolt.layer.setParams({ _t: stamp });
+      else {
+        state.bolt.layer = Lf.tileLayer.wms(LI_WMS, {
+          layers: 'mtg_fd:li_afa', format: 'image/png', transparent: true, version: '1.3.0', pane: 'wxPane', opacity: .95, _t: stamp,
+          attribution: '<a href="https://view.eumetsat.int/" target="_blank" rel="noopener">EUMETSAT</a>'
+        });
+        state.bolt.layer.on('tileerror', () => { state.bolt.fail = true; draw(); });
+        state.bolt.layer.addTo(map);
+      }
+      state.bolt.time = new Date(stamp * 300000);
+      draw();
+    }
+    function toggle(k) {
+      on[k] = !on[k];
+      store.set('nhe-map-wx', JSON.stringify(on));
+      const l = state[k].layer;
+      if (on[k]) { if (l) l.addTo(map); (k === 'radar' ? radar : bolt)(); } else if (l) map.removeLayer(l);
+      draw();
+    }
+    const ctl = Lf.control({ position: 'bottomleft' });
+    let el;
+    function draw() {
+      if (!el) return;
+      const row = (k, icon) => {
+        const st = state[k];
+        const note = !on[k] ? '' : st.fail ? t('map.wx.none') : k === 'bolt' ? t('map.wx.live') : st.time ? hm(st.time) : '…';
+        return `<button type="button" data-k="${k}" class="${on[k] ? 'is-on' : ''}" aria-pressed="${on[k]}">${icon}<span>${t('map.wx.' + k)}</span>${note ? `<small>${note}</small>` : ''}</button>`;
+      };
+      el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>');
+    }
+    ctl.onAdd = () => {
+      el = Lf.DomUtil.create('div', 'mapwx');
+      Lf.DomEvent.disableClickPropagation(el);
+      el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (k) toggle(k); });
+      el.redraw = draw;
+      draw();
+      return el;
+    };
+    ctl.addTo(map);
+    wxCtl = ctl;
+    radar();
+    bolt();
+    setInterval(() => { if (document.visibilityState === 'visible') { radar(); bolt(); } }, 5 * 60 * 1000);
+  }
+
   function mapLang() {
     mapPins.forEach(({ mk, cam }) => {
       mk.setTooltipContent(pinLabel(cam));
@@ -1381,6 +1461,7 @@
     });
     camMap.closePopup();
     mapSwitch?.getContainer()?.redraw?.();
+    wxCtl?.getContainer()?.redraw?.();
   }
 
   function mapFailed() {
