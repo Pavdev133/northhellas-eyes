@@ -112,6 +112,7 @@ html:not(.js) .intro { display: none; }
   padding: 6px 10px; border: 1px solid var(--line); border-radius: 999px; background: rgba(255, 255, 255, .03);
 }
 .lang {
+  text-decoration: none; color: inherit;
   display: flex; padding: 3px; border-radius: 999px; border: 1px solid var(--line);
   background: rgba(255, 255, 255, .04); font: 700 .76rem var(--ui);
 }

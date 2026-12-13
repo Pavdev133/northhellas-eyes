@@ -18,12 +18,15 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cams.js'), 'utf8'), ctx);
 const CAMS = ctx.window.NHE_CAMS;
 
 const REGIONS = {
-  west: { el: 'Δυτική Μακεδονία', en: 'Western Macedonia', slug: 'dytiki-makedonia', places: 'Πρέσπες, Καστοριά, Φλώρινα, Γράμμος, Βέρμιο, λίμνη Πολυφύτου' },
-  central: { el: 'Κεντρική Μακεδονία', en: 'Central Macedonia', slug: 'kentriki-makedonia', places: 'Όλυμπος, Λιτόχωρο, Κατερίνη, Θεσσαλονίκη, Χαλκιδική, Κερκίνη' },
-  east: { el: 'Ανατολική Μακεδονία & Θράκη', en: 'Eastern Macedonia & Thrace', slug: 'anatoliki-makedonia-thraki', places: 'Αλεξανδρούπολη, Σουφλί, Έβρος' }
+  west: { el: 'Δυτική Μακεδονία', en: 'Western Macedonia', slug: 'dytiki-makedonia', en_slug: 'western-macedonia', en_places: 'Prespes, Kastoria, Florina, Mount Grammos, Mount Vermio, Lake Polyfytos', places: 'Πρέσπες, Καστοριά, Φλώρινα, Γράμμος, Βέρμιο, λίμνη Πολυφύτου' },
+  central: { el: 'Κεντρική Μακεδονία', en: 'Central Macedonia', slug: 'kentriki-makedonia', en_slug: 'central-macedonia', en_places: 'Mount Olympus, Litochoro, Katerini, Thessaloniki, Halkidiki, Lake Kerkini', places: 'Όλυμπος, Λιτόχωρο, Κατερίνη, Θεσσαλονίκη, Χαλκιδική, Κερκίνη' },
+  east: { el: 'Ανατολική Μακεδονία & Θράκη', en: 'Eastern Macedonia & Thrace', slug: 'anatoliki-makedonia-thraki', en_slug: 'eastern-macedonia-thrace', en_places: 'Alexandroupoli, Soufli, Evros', places: 'Αλεξανδρούπολη, Σουφλί, Έβρος' }
 };
 // Region pages live at /kameres/<slug>/ (linked from the homepage region cards). Keep slugs stable.
 const regionUrl = (r) => `/kameres/${REGIONS[r].slug}/`;
+// English twins of every page, under /en/ (hreflang links both ways).
+const enRegionUrl = (r) => `/en/regions/${REGIONS[r].en_slug}/`;
+const enUrl = (c) => `/en/cameras/${c.id}/`;
 for (const r of Object.keys(REGIONS)) if (CAMS.some((c) => c.id === REGIONS[r].slug)) throw new Error('region slug clashes with a camera id: ' + r);
 
 // Same rule as the site: the host's own site, else a Google Maps search for the place (not for private persons).
@@ -47,8 +50,8 @@ const fmt = (n) => Number(n).toLocaleString('el-GR');
 const url = (c) => `/kameres/${c.id}/`;
 const hasVideo = (c) => !!c.hls;
 
-const head = ({ title, desc, canonical, image, jsonld, manifest = '/manifest.webmanifest' }) => `<!doctype html>
-<html lang="el">
+const head = ({ title, desc, canonical, image, jsonld, manifest = '/manifest.webmanifest', lang = 'el', el, en }) => `<!doctype html>
+<html lang="${lang}">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
@@ -57,12 +60,15 @@ const head = ({ title, desc, canonical, image, jsonld, manifest = '/manifest.web
   <meta name="robots" content="index, follow, max-image-preview:large">
   <meta name="theme-color" content="#070d1a">
   <link rel="canonical" href="${canonical}">
-  <meta property="og:site_name" content="${BRAND}">
+${el && en ? `  <link rel="alternate" hreflang="el" href="${SITE}${el}">
+  <link rel="alternate" hreflang="en" href="${SITE}${en}">
+  <link rel="alternate" hreflang="x-default" href="${SITE}${el}">
+` : ''}  <meta property="og:site_name" content="${BRAND}">
   <meta property="og:title" content="${esc(title)}">
   <meta property="og:description" content="${esc(desc)}">
   <meta property="og:type" content="website">
   <meta property="og:url" content="${canonical}">
-  <meta property="og:locale" content="el_GR">
+  <meta property="og:locale" content="${lang === 'en' ? 'en_GB' : 'el_GR'}">
   <meta property="og:image" content="${SITE}/img/share.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
@@ -82,11 +88,20 @@ ${image ? `  <link rel="preload" as="image" href="${esc(image)}">\n` : ''}  <lin
 <body>
   <header class="top"><div class="wrap">
     <a class="brand" href="/"><img src="/img/logo-128.webp" width="36" height="36" alt=""><span>Northellas<b>.eyes</b></span></a>
-    <nav><a href="/#cams">Κάμερες</a><a href="/#map">Χάρτης</a><a href="/#gallery">Συλλογή</a></nav>
+    <nav>${lang === 'en'
+      ? `<a href="/en/#cams">Cameras</a><a href="/en/#map">Map</a><a href="${SITE}${el || '/'}" hreflang="el" lang="el">ΕΛ</a>`
+      : `<a href="/#cams">Κάμερες</a><a href="/#map">Χάρτης</a><a href="/#gallery">Συλλογή</a>${en ? `<a href="${en}" hreflang="en" lang="en">EN</a>` : ''}`}</nav>
   </div></header>`;
 
 // Flag Counter: each camera page has its own counter (cam.fc), other pages the site-wide one ('tin', from the old blogspot).
-const foot = (fc = 'tin') => `
+const foot = (fc = 'tin', lang = 'el') => lang === 'en' ? `
+  <footer class="foot"><div class="wrap">
+    <p><a href="/en/">${BRAND}</a> · Greece live webcams: free, live weather cameras across Northern Greece.</p>
+    <p><a href="/en/cameras/">All cameras</a> · In partnership with <a href="https://www.meteolive.gr/" rel="noopener">meteolive.gr</a></p>
+    <p class="small">Images from our camera network may not be saved or republished elsewhere without our permission.</p>
+    <p class="flagcounter"><a href="https://s01.flagcounter.com/more/${fc}" target="_blank" rel="noopener"><img src="https://s01.flagcounter.com/count2/${fc}/bg_111D3A/txt_F2F5FB/border_111D3A/columns_4/maxflags_12/viewers_0/labels_1/pageviews_1/flags_0/percent_0/" alt="Flag Counter" loading="lazy"></a></p>
+    <p class="small">design by <a href="https://pavdev.gr/" rel="noopener">pavdev</a></p>
+  </div></footer>` : `
   <footer class="foot"><div class="wrap">
     <p><a href="/">${BRAND}</a> · Live κάμερες Ελλάδα: δωρεάν ενημέρωση για τον καιρό στη Βόρεια Ελλάδα.</p>
     <p><a href="/kameres/">Όλες οι κάμερες</a> · Σε συνεργασία με <a href="https://www.meteolive.gr/" rel="noopener">meteolive.gr</a></p>
@@ -136,7 +151,7 @@ function camPage(c) {
   const host = c.host && c.host.name && c.host.name !== 'meteolive.gr'
     ? `<p class="host">Η κάμερα φιλοξενείται από ${hostHref(c) ? `<a href="${esc(hostHref(c))}" rel="noopener">${esc(c.host.name)}</a>` : esc(c.host.name)}.</p>`
     : '';
-  return `${head({ title, desc, canonical, image: still, jsonld, manifest: `/kameres/${c.id}/manifest.webmanifest` })}
+  return `${head({ title, desc, canonical, image: still, jsonld, manifest: `/kameres/${c.id}/manifest.webmanifest`, el: url(c), en: enUrl(c) })}
   <main class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <a href="/kameres/">Κάμερες</a> › <a href="${regionUrl(c.region)}">${esc(region.el)}</a> › <span>${esc(name)}</span></nav>
     <h1>${esc(name)} <em>ζωντανή κάμερα</em></h1>
@@ -182,9 +197,9 @@ FAQ.push(['Είναι δωρεάν οι κάμερες;', `Ναι. Και οι $
 const faqHtml = `<section class="faq"><h2>Συχνές ερωτήσεις</h2>${FAQ.map(([q, a, cams]) => `<details><summary>${esc(q)}</summary><p>${esc(a)} ${cams.map((c) => `<a href="${url(c)}">${esc(c.name.el)}</a>`).join(', ')}${cams.length ? '.' : ''}</p></details>`).join('')}</section>`;
 const faqLd = { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a, cams]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: `${a} ${cams.map((c) => c.name.el).join(', ')}`.trim() } })) };
 
-const camGrid = (cams, lazyFrom = 0) => `<ul class="grid">${cams.map((c, i) => {
+const camGrid = (cams, lazyFrom = 0, lang = 'el') => `<ul class="grid">${cams.map((c, i) => {
   const still = stillOf(c);
-  return `<li><a href="${url(c)}">${still ? `<img src="${esc(still)}" alt=""${i >= lazyFrom ? ' loading="lazy"' : ''} width="640" height="360">` : '<span class="ph"></span>'}<b>${esc(c.name.el)}</b><small>${esc(c.area.el)}${hasVideo(c) ? ' · <i>LIVE</i>' : ''}</small></a></li>`;
+  return `<li><a href="${lang === 'en' ? enUrl(c) : url(c)}">${still ? `<img src="${esc(still)}" alt=""${i >= lazyFrom ? ' loading="lazy"' : ''} width="640" height="360">` : '<span class="ph"></span>'}<b>${esc(c.name[lang])}</b><small>${esc(c.area[lang])}${hasVideo(c) ? ' · <i>LIVE</i>' : ''}</small></a></li>`;
 }).join('')}</ul>`;
 
 // ── One page per region ─────────────────────────────────────────
@@ -207,7 +222,7 @@ function regionPage(r) {
     ]
   };
   const others = Object.keys(REGIONS).filter((o) => o !== r);
-  return `${head({ title, desc, canonical, jsonld })}
+  return `${head({ title, desc, canonical, jsonld, el: regionUrl(r), en: enRegionUrl(r) })}
   <main class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <a href="/kameres/">Κάμερες</a> › <span>${esc(R.el)}</span></nav>
     <h1>${esc(R.el)} <em>${cams.length} ζωντανές κάμερες καιρού</em></h1>
@@ -255,7 +270,7 @@ function listPage() {
     const cams = CAMS.filter((c) => c.region === r);
     return `<section><h2><a class="h2link" href="${regionUrl(r)}">${esc(REGIONS[r].el)}</a> <small>${cams.length} κάμερες</small></h2>${camGrid(cams)}</section>`;
   }).join('\n    ');
-  return `${head({ title, desc, canonical, jsonld })}
+  return `${head({ title, desc, canonical, jsonld, el: '/kameres/', en: '/en/cameras/' })}
   <main class="wrap">
     <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <span>Κάμερες</span></nav>
     <h1>Κάμερες Ελλάδα <em>ζωντανά, από τη Βόρεια Ελλάδα</em></h1>
@@ -266,6 +281,197 @@ function listPage() {
 </body>
 </html>
 `;
+}
+
+// ── English pages (/en/…) ───────────────────────────────────────
+const shareScript = (canonical, done) => `
+  <script>
+    (function () {
+      var b = document.getElementById('share'); if (!b) return;
+      var u = ${JSON.stringify(canonical)}, label = b.textContent;
+      b.onclick = function () {
+        if (navigator.share) { navigator.share({ title: document.title, url: u }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { b.textContent = '${done}'; setTimeout(function () { b.textContent = label; }, 2000); });
+      };
+    })();
+  </script>`;
+
+const DIRS_EN = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
+function camPageEn(c) {
+  const name = c.name.en;
+  const region = REGIONS[c.region];
+  const still = stillOf(c);
+  const canonical = SITE + enUrl(c);
+  const title = `${name} live webcam · Weather now | ${c.name.el} κάμερα`;
+  const desc = clip(`${name} webcam (${c.area.en}, Greece) live: see the weather right now. ${c.view.en}`, 158);
+  const facts = [
+    `<li><span>Area</span>${esc(c.area.en)}</li>`,
+    `<li><span>Region</span><a href="${enRegionUrl(c.region)}">${esc(region.en)}</a></li>`,
+    c.alt ? `<li><span>Altitude</span>${Number(c.alt).toLocaleString('en-GB')} m</li>` : '',
+    c.dir != null ? `<li><span>Facing</span>${DIRS_EN[Math.round(c.dir / 45) % 8]} · ${c.dir}°</li>` : '',
+    `<li><span>Picture</span>${hasVideo(c) ? 'Live video' : 'Photo that refreshes'}</li>`
+  ].join('');
+  const near = c.ll
+    ? CAMS.filter((o) => o.id !== c.id && o.ll).map((o) => [o, km(c.ll, o.ll)]).sort((a, b) => a[1] - b[1]).slice(0, 4)
+    : [];
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'WebPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: 'en',
+        isPartOf: { '@id': SITE + '/#website' },
+        about: {
+          '@type': 'Place', name, description: c.view.en,
+          address: { '@type': 'PostalAddress', addressLocality: c.area.en, addressRegion: region.en, addressCountry: 'GR' },
+          ...(c.ll ? { geo: { '@type': 'GeoCoordinates', latitude: c.ll[0], longitude: c.ll[1], ...(c.alt ? { elevation: c.alt } : {}) } } : {})
+        }
+      },
+      breadcrumb([[BRAND, SITE + '/en/'], ['Cameras', SITE + '/en/cameras/'], [region.en, SITE + enRegionUrl(c.region)], [name, canonical]])
+    ]
+  };
+  const host = c.host && c.host.name && c.host.name !== 'meteolive.gr'
+    ? `<p class="host">This camera is hosted by ${hostHref(c) ? `<a href="${esc(hostHref(c))}" rel="noopener">${esc(c.host.name)}</a>` : esc(c.host.name)}.</p>`
+    : '';
+  return `${head({ title, desc, canonical, image: still, jsonld, lang: 'en', el: url(c), en: enUrl(c) })}
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a> › <a href="/en/cameras/">Cameras</a> › <a href="${enRegionUrl(c.region)}">${esc(region.en)}</a> › <span>${esc(name)}</span></nav>
+    <h1>${esc(name)} <em>live webcam</em></h1>
+    <p class="lead">${esc(c.area.en)} · ${esc(region.en)}, Greece</p>
+    <a class="shot" href="/en/#cam/${c.id}">
+      ${still ? `<img id="still" src="${esc(still)}"${c.snap && c.windy ? ` data-alt="${esc(windyImg(c.windy))}"` : ''} alt="Latest picture from the ${esc(name)} webcam" width="1280" height="720" fetchpriority="high">` : ''}
+      <span class="badge"><i></i>${hasVideo(c) ? 'LIVE' : 'NOW'}</span>
+      <span class="play">▶ ${hasVideo(c) ? 'Watch live' : 'Open the camera'}</span>
+    </a>
+    <div class="actions">
+      <a class="btn btn--primary" href="/en/#cam/${c.id}">▶ ${hasVideo(c) ? 'Watch the camera live' : 'Open the camera'}</a>
+      <a class="btn" href="/en/#map">See the map</a>
+    </div>
+    <ul class="facts">${facts}</ul>
+    <section><h2>What we see</h2><p>${esc(c.view.en)}</p></section>
+    <section><h2>About the area</h2><p>${esc(c.about.en)}</p>${host}</section>
+    ${near.length ? `<section><h2>Nearby cameras</h2><ul class="near">${near.map(([o, d]) => `<li><a href="${enUrl(o)}"><b>${esc(o.name.en)}</b><small>${esc(o.area.en)} · ${Math.round(d)} km</small></a></li>`).join('')}</ul></section>` : ''}
+  </main>${foot(c.fc, 'en')}
+  <script>
+    (function () {
+      var img = document.getElementById('still'); if (!img) return;
+      var base = img.src;
+      img.onerror = function () { if (img.dataset.alt && base !== img.dataset.alt) { base = img.dataset.alt; img.src = base; } };
+      setInterval(function () { if (!document.hidden) img.src = base + (base.indexOf('?') < 0 ? '?' : '&') + 't=' + Date.now(); }, 60000);
+    })();
+  </script>
+</body>
+</html>
+`;
+}
+
+function regionPageEn(r) {
+  const R = REGIONS[r];
+  const cams = CAMS.filter((c) => c.region === r);
+  const canonical = SITE + enRegionUrl(r);
+  const title = `${R.en} webcams live · ${cams.length} weather cams in Greece | ${BRAND}`;
+  const desc = clip(`Live webcams in ${R.en}, Greece: ${cams.length} weather cameras, ${R.en_places}. See the weather right now, free.`, 158);
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: 'en',
+        isPartOf: { '@id': SITE + '/#website' },
+        about: { '@type': 'Place', name: R.en, address: { '@type': 'PostalAddress', addressRegion: R.en, addressCountry: 'GR' } },
+        mainEntity: { '@type': 'ItemList', itemListElement: cams.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name.en, url: SITE + enUrl(c) })) }
+      },
+      breadcrumb([[BRAND, SITE + '/en/'], ['Cameras', SITE + '/en/cameras/'], [R.en, canonical]])
+    ]
+  };
+  const others = Object.keys(REGIONS).filter((o) => o !== r);
+  return `${head({ title, desc, canonical, jsonld, lang: 'en', el: regionUrl(r), en: enRegionUrl(r) })}
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a> › <a href="/en/cameras/">Cameras</a> › <span>${esc(R.en)}</span></nav>
+    <h1>${esc(R.en)} <em>${cams.length} live weather webcams</em></h1>
+    <p class="lead">${esc(R.en_places)}. Pick a camera to see the picture right now.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/en/#perioxi/${r}">▶ Watch them live</a>
+      <button class="btn" type="button" id="share">🔗 Share</button>
+    </div>
+    <section>${camGrid(cams, 4, 'en')}</section>
+    <section><h2>Other regions</h2><ul class="near">${others.map((o) => `<li><a href="${enRegionUrl(o)}"><b>${esc(REGIONS[o].en)}</b><small>${CAMS.filter((c) => c.region === o).length} cameras</small></a></li>`).join('')}<li><a href="/en/cameras/"><b>All cameras</b><small>${CAMS.length} cameras</small></a></li></ul></section>
+  </main>${foot('tin', 'en')}${shareScript(canonical, '✓ Copied')}
+</body>
+</html>
+`;
+}
+
+const FAQ_EN = [
+  ['Where can I see snow right now?', 'The mountain cameras are the first to show snow:', ['agiosathanasios', 'psarades', 'nestorio', 'kastania', 'florina', 'xinonero', 'palaiochori']],
+  ['Is there a Mount Olympus webcam?', 'Yes, Mount Olympus can be seen from four cameras:', ['litochoro', 'fotina', 'panteleimonas', 'platamonas']],
+  ['Is there a live webcam in Thessaloniki?', 'Yes, on the Thermaic Gulf and around the city:', ['noth', 'derveni', 'liti']],
+  ['Are there webcams on the sea and beaches?', 'Yes, to check the weather and the sea right now:', ['makrigialos', 'afytos', 'ouranoupoli', 'neoiporoi', 'nokat', 'alexfaros', 'alexport']]
+].map(([q, a, ids]) => [q, a, ids.filter((id) => byId[id]).map((id) => byId[id])]);
+FAQ_EN.push(['Are the webcams free?', `Yes. All ${CAMS.length} Northellas.eyes weather webcams are free, with no sign-up, 24 hours a day.`, []]);
+
+function listPageEn() {
+  const canonical = SITE + '/en/cameras/';
+  const title = `${BRAND} | Greece live webcams · ${CAMS.length} weather cams in Northern Greece`;
+  const desc = `Greece live webcams: ${CAMS.length} live weather cameras in Macedonia and Thrace: Prespes, Kastoria, Mount Olympus, Thessaloniki, Halkidiki, Alexandroupoli, Evros.`;
+  const faqLdEn = { '@type': 'FAQPage', mainEntity: FAQ_EN.map(([q, a, cams]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: `${a} ${cams.map((c) => c.name.en).join(', ')}`.trim() } })) };
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: 'en',
+        isPartOf: { '@id': SITE + '/#website' },
+        mainEntity: { '@type': 'ItemList', itemListElement: CAMS.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name.en, url: SITE + enUrl(c) })) }
+      },
+      breadcrumb([[BRAND, SITE + '/en/'], ['Cameras', canonical]]),
+      faqLdEn
+    ]
+  };
+  const groups = Object.keys(REGIONS).map((r) => {
+    const cams = CAMS.filter((c) => c.region === r);
+    return `<section><h2><a class="h2link" href="${enRegionUrl(r)}">${esc(REGIONS[r].en)}</a> <small>${cams.length} cameras</small></h2>${camGrid(cams, 0, 'en')}</section>`;
+  }).join('\n    ');
+  const faq = `<section class="faq"><h2>Frequently asked questions</h2>${FAQ_EN.map(([q, a, cams]) => `<details><summary>${esc(q)}</summary><p>${esc(a)} ${cams.map((c) => `<a href="${enUrl(c)}">${esc(c.name.en)}</a>`).join(', ')}${cams.length ? '.' : ''}</p></details>`).join('')}</section>`;
+  return `${head({ title, desc, canonical, jsonld, lang: 'en', el: '/kameres/', en: '/en/cameras/' })}
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/en/">Home</a> › <span>Cameras</span></nav>
+    <h1>Greece live webcams <em>live from Northern Greece</em></h1>
+    <p class="lead">${CAMS.length} live weather webcams in Greece, from Prespes to Evros. Pick a camera to see the picture right now.</p>
+    ${groups}
+    ${faq}
+  </main>${foot('tin', 'en')}
+</body>
+</html>
+`;
+}
+
+// English home page: the same app as / with the English text already in the HTML (what Google reads).
+function enHome(html) {
+  const ctxT = {};
+  const src = fs.readFileSync(path.join(ROOT, 'app.js'), 'utf8').match(/const T = (\{[\s\S]*?\n  \});/);
+  if (!src) throw new Error('T (translations) not found in app.js');
+  const T = vm.runInNewContext('(' + src[1] + ')', ctxT);
+  const en = T.en;
+  const n = CAMS.length;
+  const swap = (from, to) => { if (!html.includes(from)) throw new Error('enHome: missing ' + from.slice(0, 60)); html = html.replace(from, to); };
+  html = html.replace(/<!-- LANG:REDIRECT -->[\s\S]*?<!-- \/LANG:REDIRECT -->\n?/, '');
+  swap('<html lang="el">', '<html lang="en">');
+  html = html.replace(/<title>[^<]*<\/title>/, '<title>Northellas.eyes | Greece live webcams · Weather cams in Northern Greece</title>');
+  html = html.replace(/<meta name="description" content="[^"]*">/, `<meta name="description" content="Greece live webcams: ${n} live weather cameras in Northern Greece: Prespes, Kastoria, Mount Olympus, Thessaloniki, Halkidiki, Alexandroupoli, Evros. See the weather now, free.">`);
+  swap('<link rel="canonical" href="https://northellaseyes.gr/">', '<link rel="canonical" href="https://northellaseyes.gr/en/">');
+  html = html.replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Northellas.eyes · Greece live webcams, the eyes of Northern Greece">');
+  html = html.replace(/<meta property="og:description" content="[^"]*">/, `<meta property="og:description" content="${n} weather webcams, live and free: Prespes, Mount Olympus, Thessaloniki, Halkidiki, Thrace.">`);
+  swap('<meta property="og:url" content="https://northellaseyes.gr/">', '<meta property="og:url" content="https://northellaseyes.gr/en/">');
+  swap('<meta property="og:locale" content="el_GR">', '<meta property="og:locale" content="en_GB">');
+  html = html.replace(/<meta property="og:image:alt" content="[^"]*">/, '<meta property="og:image:alt" content="Northellas.eyes: The eyes of Northern Greece">');
+  swap('<a class="lang" id="langBtn" href="/en/" hreflang="en" aria-label="English version">', '<a class="lang" id="langBtn" href="/" hreflang="el" aria-label="Ελληνική έκδοση">');
+  // text of every translated element (applyLang sets these as plain text, so they hold no tags)
+  html = html.replace(/(data-i18n="([^"]+)"[^>]*>)([^<]*)(?=<)/g, (all, open, key, text) => (en[key] != null ? open + esc(en[key]) : all));
+  html = html.replace(/data-i18n-ph="([^"]+)"([^>]*?)placeholder="[^"]*"/g, (all, key, mid) => (en[key] != null ? `data-i18n-ph="${key}"${mid}placeholder="${esc(en[key])}"` : all));
+  html = html.replace(/placeholder="[^"]*"([^>]*?)data-i18n-ph="([^"]+)"/g, (all, mid, key) => (en[key] != null ? `placeholder="${esc(en[key])}"${mid}data-i18n-ph="${key}"` : all));
+  // camera links → English camera pages, footer names in English
+  html = html.replace(/href="\/kameres\/([\w-]+)\/">([^<]*)</g, (all, id, text) => (byId[id] ? `href="${enUrl(byId[id])}">${byId[id] && text === esc(byId[id].name.el) ? esc(byId[id].name.en) : text}<` : all));
+  html = html.replace(/href="\/kameres\/([\w-]+)\/"/g, (all, id) => (byId[id] ? `href="${enUrl(byId[id])}"` : all));
+  swap('aria-label="Κάμερες"', 'aria-label="Cameras"');
+  return html;
 }
 
 // ── Write everything ────────────────────────────────────────────
@@ -295,8 +501,12 @@ for (const c of CAMS) {
 }
 write('kameres/index.html', listPage());
 for (const r of Object.keys(REGIONS)) write(`kameres/${REGIONS[r].slug}/index.html`, regionPage(r));
+for (const c of CAMS) write(`en/cameras/${c.id}/index.html`, camPageEn(c));
+write('en/cameras/index.html', listPageEn());
+for (const r of Object.keys(REGIONS)) write(`en/regions/${REGIONS[r].en_slug}/index.html`, regionPageEn(r));
 
-const urls = [['/', '1.0', 'daily'], ['/kameres/', '0.9', 'daily'], ...Object.keys(REGIONS).map((r) => [regionUrl(r), '0.9', 'daily']), ...CAMS.map((c) => [url(c), '0.8', 'daily'])];
+const urls = [['/', '1.0', 'daily'], ['/kameres/', '0.9', 'daily'], ...Object.keys(REGIONS).map((r) => [regionUrl(r), '0.9', 'daily']), ...CAMS.map((c) => [url(c), '0.8', 'daily']),
+  ['/en/', '0.9', 'daily'], ['/en/cameras/', '0.8', 'daily'], ...Object.keys(REGIONS).map((r) => [enRegionUrl(r), '0.8', 'daily']), ...CAMS.map((c) => [enUrl(c), '0.7', 'daily'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, p, f]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}
@@ -310,5 +520,6 @@ const block = Object.keys(REGIONS).map((r) => `        <div><h3 data-i18n="regio
 const out = html.replace(/(<!-- SEO:CAMS -->)[\s\S]*?(<!-- \/SEO:CAMS -->)/, `$1\n${block}\n        $2`);
 if (out === html && !html.includes('<!-- SEO:CAMS -->')) throw new Error('SEO:CAMS markers missing in index.html');
 fs.writeFileSync(indexFile, out);
+write('en/index.html', enHome(out));
 
 console.log(`Built ${CAMS.length} camera pages, kameres/index.html, sitemap.xml (${urls.length} urls)`);

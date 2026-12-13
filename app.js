@@ -258,8 +258,9 @@
     set(k, v) { try { localStorage.setItem(k, v); } catch { /* private mode */ } }
   };
   const params = new URLSearchParams(location.search);
-  let lang = params.get('lang') || store.get('nhe-lang') || 'el';
-  if (!T[lang]) lang = 'el';
+  // The language comes from the address: /en/ is the English site (its own pages for Google), / the Greek one.
+  const EN_SITE = /^\/en(\/|$)/.test(location.pathname);
+  let lang = EN_SITE ? 'en' : 'el';
   const t = (k) => T[lang][k] ?? T.el[k] ?? k;
   const L = (o) => (o ? o[lang] || o.el : '');
   const locale = () => (lang === 'el' ? 'el-GR' : 'en-GB');
@@ -709,7 +710,7 @@
       b.style.setProperty('--i', i);
       b.innerHTML = `
         <div class="card__img">
-          <div class="card__ph"><img src="img/logo-128.webp" width="64" height="64" alt=""></div>
+          <div class="card__ph"><img src="/img/logo-128.webp" width="64" height="64" alt=""></div>
           <img alt="" loading="lazy" decoding="async">
           ${statusBadge(cam)}
           <span class="card__fav" role="button" tabindex="0">${starSvg}</span>
@@ -808,6 +809,7 @@
   };
   // Each region has its own page (built by scripts/build-seo.mjs); keep these slugs stable, links get shared.
   const REGION_SLUG = { west: 'dytiki-makedonia', central: 'kentriki-makedonia', east: 'anatoliki-makedonia-thraki' };
+  const REGION_SLUG_EN = { west: 'western-macedonia', central: 'central-macedonia', east: 'eastern-macedonia-thrace' };
   function renderRegions() {
     const box = $('#regionCards');
     box.innerHTML = '';
@@ -823,7 +825,7 @@
         <div class="region__num">${cams.length}<small>${t('regions.cams')}</small></div>
         <h3></h3><p></p><ul></ul>
         <span class="region__go">${t('regions.go')} ${arrowSvg}</span>
-        <a class="region__link" href="/kameres/${REGION_SLUG[r]}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>${t('regions.link')}</a>`;
+        <a class="region__link" href="${lang === 'en' ? `/en/regions/${REGION_SLUG_EN[r]}/` : `/kameres/${REGION_SLUG[r]}/`}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>${t('regions.link')}</a>`;
       $('h3', b).textContent = t('region.' + r);
       $('p', b).textContent = t(keys[r] + '.text');
       const ul = $('ul', b);
@@ -1119,7 +1121,7 @@
     if (window.qrcode) return Promise.resolve();
     qrLib = qrLib || new Promise((ok, fail) => {
       const s = document.createElement('script');
-      s.src = 'qr.js?v=20261009a';
+      s.src = '/qr.js?v=20261009a';
       s.onload = ok;
       s.onerror = () => { qrLib = null; fail(); };
       document.head.appendChild(s);
@@ -1156,7 +1158,7 @@
     img.hidden = !cam;
     $('#qr').classList.toggle('qr--site', !cam);
     if (cam) {
-      shareUrl = `${SITE}kameres/${cam.id}/`;
+      shareUrl = lang === 'en' ? `${SITE}en/cameras/${cam.id}/` : `${SITE}kameres/${cam.id}/`;
       shareTitle = `${L(cam.name)} · Northellas.eyes`;
       if (snapOf(cam)) img.src = bust(snapOf(cam)); else img.hidden = true;
       $('#qrTag').innerHTML = statusBadge(cam);
@@ -1165,7 +1167,7 @@
       if (cam.alt) bits.push(`${num(cam.alt)} ${m()}`);
       $('#qrArea').textContent = bits.filter(Boolean).join(' · ');
     } else {
-      shareUrl = SITE;
+      shareUrl = lang === 'en' ? SITE + 'en/' : SITE;
       shareTitle = 'Northellas.eyes · ' + t('hero.t1') + ' ' + t('hero.t2');
       $('#qrTag').innerHTML = `<span class="badge badge--live"><i></i> ${t('card.live')}</span>`;
       $('#qrName').innerHTML = 'Northellas<b>.eyes</b>';
@@ -1767,7 +1769,7 @@
   let galYear = galYears[0];
   let lbIndex = 0;
   const galPhotos = () => GALLERY[galYear] || [];
-  const galSrc = (p, sm) => `img/gallery/${galYear}/${p.img}${sm ? '-sm' : ''}.webp`;
+  const galSrc = (p, sm) => `/img/gallery/${galYear}/${p.img}${sm ? '-sm' : ''}.webp`;
   const galDate = (p) => {
     const d = new Date(p.at);
     return d.toLocaleDateString(locale(), { day: 'numeric', month: 'long', year: 'numeric' })
@@ -1899,10 +1901,12 @@
     magnetic();
     clock();
 
-    $('#langBtn').addEventListener('click', () => {
-      lang = lang === 'el' ? 'en' : 'el';
-      store.set('nhe-lang', lang);
-      applyLang();
+    $('#langBtn').addEventListener('click', (e) => {
+      e.preventDefault();
+      // the other language lives at its own address; keep the open camera (#cam/<id>)
+      const next = lang === 'el' ? 'en' : 'el';
+      store.set('nhe-lang', next);
+      location.href = (next === 'en' ? '/en/' : '/') + location.hash;
     });
 
     const burger = $('#burger');
