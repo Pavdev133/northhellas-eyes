@@ -113,6 +113,7 @@
       'v.noimg': 'Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.',
       'v.meteo': 'Ζωντανή ροή στο meteolive.gr', 'v.windy': 'Ιστορικό στο Windy', 'v.blog': 'Παλιά σελίδα',
       'v.host': 'Φιλοξενία', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
+      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
       'f.dir': 'κατεύθυνση', 'f.alt': 'υψόμετρο', 'f.pop': 'κάτοικοι', 'f.region': 'περιοχή',
       'card.live': 'LIVE', 'card.snap': 'ΕΙΚΟΝΑ', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'ΖΩΝΤΑΝΑ',
       'wx.title': 'Καιρός τώρα', 'wx.hum': 'υγρασία', 'wx.wind': 'άνεμος', 'wx.rain': 'βροχή σήμερα', 'wx.feels': 'αίσθηση',
@@ -232,6 +233,7 @@
       'v.noimg': 'The image isn’t available right now.',
       'v.meteo': 'Live stream on meteolive.gr', 'v.windy': 'History on Windy', 'v.blog': 'Old page',
       'v.host': 'Hosted by', 'v.share': 'Link copied', 'v.retry': 'Retry',
+      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
       'f.dir': 'direction', 'f.alt': 'altitude', 'f.pop': 'residents', 'f.region': 'region',
       'card.live': 'LIVE', 'card.snap': 'IMAGE', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'LIVE',
       'wx.title': 'Weather now', 'wx.hum': 'humidity', 'wx.wind': 'wind', 'wx.rain': 'rain today', 'wx.feels': 'feels like',
@@ -642,6 +644,31 @@
     box.innerHTML = `${wxIcon(w.kind)}<b>${deg(w.temp, w.station ? 1 : 0)}</b><span>${t('wx.' + w.kind)} · ${wind}</span>`;
   }
 
+  // Sunrise, sunset and golden hour for the open camera (sun.js, computed locally).
+  function paintViewerSun() {
+    const box = $('#vSun');
+    const SUN = window.NHE_SUN;
+    const cam = current;
+    if (!box) return;
+    if (!SUN || !cam || !cam.ll) { box.hidden = true; return; }
+    const now = new Date();
+    const hm = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false });
+    const s = SUN.sunDay(cam.ll[0], cam.ll[1], now);
+    // the golden hour that is on now or comes next (tomorrow morning after the evening one)
+    let g = [s.morning, s.evening].find((r) => r && r[1] > now);
+    let tomorrow = false;
+    if (!g) { const n = SUN.sunDay(cam.ll[0], cam.ll[1], new Date(now.getTime() + 864e5)); g = n.morning; tomorrow = true; }
+    const icon = (k) => `<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true">${k === 'gold'
+      ? '<circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/>'
+      : `<path d="M12 ${k === 'rise' ? '13V4m-3.5 3.5L12 4l3.5 3.5' : '4v9m-3.5-3.5L12 13l3.5-3.5'}"/><path d="M5.6 15.6 4 14M18.4 15.6 20 14M2.5 19.5h19M7 19.5a5 5 0 0 1 10 0"/>`}</svg>`;
+    const cell = (k, time, label, cls = '') => `<div class="sunrow__c ${cls}">${icon(k)}<b>${time}</b><span>${label}</span></div>`;
+    box.title = t('sun.title');
+    box.innerHTML = cell('rise', s.sunrise ? hm.format(s.sunrise) : '–', t('sun.rise'))
+      + cell('set', s.sunset ? hm.format(s.sunset) : '–', t('sun.set'))
+      + cell('gold', g ? `${hm.format(g[0])}–${hm.format(g[1])}` : '–', s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` · ${t('sun.tomorrow')}` : ''), 'sunrow__c--gold' + (s.golden ? ' is-now' : ''));
+    box.hidden = false;
+  }
+
   function paintWeather() {
     $$('#grid .card').forEach((card) => { const cam = camById(card.dataset.id); if (cam) paintCardWx(card, cam); });
     if (current) paintViewerWx();
@@ -779,20 +806,24 @@
     central: '<svg viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 130 L80 100 L150 60 L185 25 L205 45 L230 15 L260 50 L320 90 L400 110 V200 H0Z" fill="#1d2a4f"/><path d="M185 25 L205 45 L230 15 L245 32 L228 40 L205 58 L192 42Z" fill="#e8eeff" opacity=".7"/><path d="M0 165 C90 155 170 172 250 160 S350 150 400 160 V200 H0Z" fill="#0f1a35"/></svg>',
     east: '<svg viewBox="0 0 400 200" preserveAspectRatio="none"><path d="M0 140 L70 120 L130 135 L200 110 L270 128 L340 105 L400 120 V200 H0Z" fill="#17325a" opacity=".85"/><rect x="300" y="78" width="10" height="46" fill="#e8eeff" opacity=".85"/><path d="M296 78 L314 78 L305 66Z" fill="#ffb24a"/><path d="M0 160 C100 152 200 170 300 158 S380 152 400 158 V200 H0Z" fill="#0f1f3d"/></svg>'
   };
+  // Each region has its own page (built by scripts/build-seo.mjs); keep these slugs stable, links get shared.
+  const REGION_SLUG = { west: 'dytiki-makedonia', central: 'kentriki-makedonia', east: 'anatoliki-makedonia-thraki' };
   function renderRegions() {
     const box = $('#regionCards');
     box.innerHTML = '';
     const keys = { west: 'rw', central: 'rc', east: 're' };
     ['west', 'central', 'east'].forEach((r, i) => {
       const cams = CAMS.filter((c) => c.region === r);
-      const b = document.createElement('button');
-      b.type = 'button';
+      const b = document.createElement('div');
+      b.setAttribute('role', 'button');
+      b.tabIndex = 0;
       b.className = `region region--${r} reveal`;
       b.style.setProperty('--d', `${i * .12}s`);
       b.innerHTML = `<div class="region__art">${regionArt[r]}</div>
         <div class="region__num">${cams.length}<small>${t('regions.cams')}</small></div>
         <h3></h3><p></p><ul></ul>
-        <span class="region__go">${t('regions.go')} ${arrowSvg}</span>`;
+        <span class="region__go">${t('regions.go')} ${arrowSvg}</span>
+        <a class="region__link" href="/kameres/${REGION_SLUG[r]}/"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 14a4.5 4.5 0 0 0 6.4 0l3.2-3.2a4.5 4.5 0 0 0-6.4-6.4L11.6 6"/><path d="M14 10a4.5 4.5 0 0 0-6.4 0l-3.2 3.2a4.5 4.5 0 0 0 6.4 6.4l1.6-1.6"/></svg>${t('regions.link')}</a>`;
       $('h3', b).textContent = t('region.' + r);
       $('p', b).textContent = t(keys[r] + '.text');
       const ul = $('ul', b);
@@ -802,10 +833,12 @@
         li.textContent = shorts.indexOf(shorts[j]) !== shorts.lastIndexOf(shorts[j]) ? L(c.name).split(' – ')[1] : shorts[j];
         ul.appendChild(li);
       });
-      b.addEventListener('click', () => {
+      const go = () => {
         setFilter(r);
         $('#cams').scrollIntoView({ behavior: reduced ? 'auto' : 'smooth' });
-      });
+      };
+      b.addEventListener('click', (e) => { if (!e.target.closest('.region__link')) go(); });
+      b.addEventListener('keydown', (e) => { if ((e.key === 'Enter' || e.key === ' ') && e.target === b) { e.preventDefault(); go(); } });
       box.appendChild(b);
     });
     observeReveals();
@@ -899,6 +932,7 @@
     facts.insertBefore(wxBox, facts.children[cam.dir != null ? 1 : 0] || null);
     paintViewerWx();
     facts.hidden = !facts.children.length;
+    paintViewerSun();
 
     const meta = $('#vMeta');
     meta.innerHTML = '';
@@ -1661,7 +1695,7 @@
       $('.hero__title').classList.add('in');
       observeReveals();
     };
-    if (reduced || seen || location.hash.startsWith('#cam/')) { el.remove(); finish(); return; }
+    if (reduced || seen || location.hash.startsWith('#cam/') || location.hash.startsWith('#perioxi/')) { el.remove(); finish(); return; }
     setTimeout(finish, 1100);
     setTimeout(() => el.remove(), 1600);
   }
@@ -1952,7 +1986,7 @@
     routeFromHash();
 
     setInterval(refreshImages, REFRESH_MS);
-    setInterval(renderMoon, 10 * 60 * 1000);
+    setInterval(() => { renderMoon(); if (current) paintViewerSun(); }, 60 * 1000);
     // The online check asks all 30 streams; start it after the page and its photos have loaded,
     // so it never competes with what the visitor sees first.
     const startChecks = () => {
@@ -1966,12 +2000,17 @@
     setInterval(loadEmy, EMY_MS);
     stampRefresh(new Date());
     document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') { refreshImages(); renderMoon(); if (Date.now() - lastCheck > 60000) checkStatus(); if (Date.now() - lastWx > WX_MS) loadWeather(); if (Date.now() - lastEmy > EMY_MS) loadEmy(); }
+      if (document.visibilityState === 'visible') { refreshImages(); renderMoon(); if (current) paintViewerSun(); if (Date.now() - lastCheck > 60000) checkStatus(); if (Date.now() - lastWx > WX_MS) loadWeather(); if (Date.now() - lastEmy > EMY_MS) loadEmy(); }
     });
   }
 
   function routeFromHash() {
     const m = location.hash.match(/^#cam\/([\w-]+)/);
+    const r = location.hash.match(/^#perioxi\/(west|central|east)$/);
+    if (r && filter !== r[1]) {
+      setFilter(r[1]);
+      requestAnimationFrame(() => $('#cams').scrollIntoView({ behavior: 'auto' }));
+    }
     if (m) openViewer(m[1], { push: false });
     else if (viewer.open) closeViewer({ pop: true });
   }

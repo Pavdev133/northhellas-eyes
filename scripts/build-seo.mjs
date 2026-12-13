@@ -18,10 +18,13 @@ vm.runInNewContext(fs.readFileSync(path.join(ROOT, 'cams.js'), 'utf8'), ctx);
 const CAMS = ctx.window.NHE_CAMS;
 
 const REGIONS = {
-  west: { el: 'Δυτική Μακεδονία', en: 'Western Macedonia' },
-  central: { el: 'Κεντρική Μακεδονία', en: 'Central Macedonia' },
-  east: { el: 'Ανατολική Μακεδονία & Θράκη', en: 'Eastern Macedonia & Thrace' }
+  west: { el: 'Δυτική Μακεδονία', en: 'Western Macedonia', slug: 'dytiki-makedonia', places: 'Πρέσπες, Καστοριά, Φλώρινα, Γράμμος, Βέρμιο, λίμνη Πολυφύτου' },
+  central: { el: 'Κεντρική Μακεδονία', en: 'Central Macedonia', slug: 'kentriki-makedonia', places: 'Όλυμπος, Λιτόχωρο, Κατερίνη, Θεσσαλονίκη, Χαλκιδική, Κερκίνη' },
+  east: { el: 'Ανατολική Μακεδονία & Θράκη', en: 'Eastern Macedonia & Thrace', slug: 'anatoliki-makedonia-thraki', places: 'Αλεξανδρούπολη, Σουφλί, Έβρος' }
 };
+// Region pages live at /kameres/<slug>/ (linked from the homepage region cards). Keep slugs stable.
+const regionUrl = (r) => `/kameres/${REGIONS[r].slug}/`;
+for (const r of Object.keys(REGIONS)) if (CAMS.some((c) => c.id === REGIONS[r].slug)) throw new Error('region slug clashes with a camera id: ' + r);
 
 // Same rule as the site: the host's own site, else a Google Maps search for the place (not for private persons).
 const hostHref = (c) => c.host.url || (c.host.person ? '' : `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(`${c.host.name} ${c.name.el.split(' – ')[0]}`)}`);
@@ -73,7 +76,7 @@ const head = ({ title, desc, canonical, image, jsonld, manifest = '/manifest.web
 ${image ? `  <link rel="preload" as="image" href="${esc(image)}">\n` : ''}  <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/kameres/cam.css?v=20261009e">
+  <link rel="stylesheet" href="/kameres/cam.css?v=20261213a">
   <script type="application/ld+json">${JSON.stringify(jsonld)}</script>
 </head>
 <body>
@@ -107,7 +110,7 @@ function camPage(c) {
   const desc = clip(`Κάμερα καιρού ${name} (${c.area.el}) ζωντανά: δες τον καιρό τώρα. ${c.view.el}`, 158);
   const facts = [
     `<li><span>Περιοχή</span>${esc(c.area.el)}</li>`,
-    `<li><span>Περιφέρεια</span>${esc(region.el)}</li>`,
+    `<li><span>Περιφέρεια</span><a href="${regionUrl(c.region)}">${esc(region.el)}</a></li>`,
     c.alt ? `<li><span>Υψόμετρο</span>${fmt(c.alt)} μ.</li>` : '',
     c.dir != null ? `<li><span>Κοιτάζει προς</span>${c.dir}°</li>` : '',
     `<li><span>Εικόνα</span>${hasVideo(c) ? 'Ζωντανό βίντεο' : 'Φωτογραφία που ανανεώνεται'}</li>`
@@ -127,7 +130,7 @@ function camPage(c) {
           ...(c.ll ? { geo: { '@type': 'GeoCoordinates', latitude: c.ll[0], longitude: c.ll[1], ...(c.alt ? { elevation: c.alt } : {}) } } : {})
         }
       },
-      breadcrumb([[BRAND, SITE + '/'], ['Κάμερες', SITE + '/kameres/'], [name, canonical]])
+      breadcrumb([[BRAND, SITE + '/'], ['Κάμερες', SITE + '/kameres/'], [region.el, SITE + regionUrl(c.region)], [name, canonical]])
     ]
   };
   const host = c.host && c.host.name && c.host.name !== 'meteolive.gr'
@@ -135,7 +138,7 @@ function camPage(c) {
     : '';
   return `${head({ title, desc, canonical, image: still, jsonld, manifest: `/kameres/${c.id}/manifest.webmanifest` })}
   <main class="wrap">
-    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <a href="/kameres/">Κάμερες</a> › <span>${esc(name)}</span></nav>
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <a href="/kameres/">Κάμερες</a> › <a href="${regionUrl(c.region)}">${esc(region.el)}</a> › <span>${esc(name)}</span></nav>
     <h1>${esc(name)} <em>ζωντανή κάμερα</em></h1>
     <p class="lead">${esc(c.area.el)} · ${esc(region.el)}</p>
     <a class="shot" href="/#cam/${c.id}">
@@ -179,6 +182,58 @@ FAQ.push(['Είναι δωρεάν οι κάμερες;', `Ναι. Και οι $
 const faqHtml = `<section class="faq"><h2>Συχνές ερωτήσεις</h2>${FAQ.map(([q, a, cams]) => `<details><summary>${esc(q)}</summary><p>${esc(a)} ${cams.map((c) => `<a href="${url(c)}">${esc(c.name.el)}</a>`).join(', ')}${cams.length ? '.' : ''}</p></details>`).join('')}</section>`;
 const faqLd = { '@type': 'FAQPage', mainEntity: FAQ.map(([q, a, cams]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: `${a} ${cams.map((c) => c.name.el).join(', ')}`.trim() } })) };
 
+const camGrid = (cams, lazyFrom = 0) => `<ul class="grid">${cams.map((c, i) => {
+  const still = stillOf(c);
+  return `<li><a href="${url(c)}">${still ? `<img src="${esc(still)}" alt=""${i >= lazyFrom ? ' loading="lazy"' : ''} width="640" height="360">` : '<span class="ph"></span>'}<b>${esc(c.name.el)}</b><small>${esc(c.area.el)}${hasVideo(c) ? ' · <i>LIVE</i>' : ''}</small></a></li>`;
+}).join('')}</ul>`;
+
+// ── One page per region ─────────────────────────────────────────
+function regionPage(r) {
+  const R = REGIONS[r];
+  const cams = CAMS.filter((c) => c.region === r);
+  const canonical = SITE + regionUrl(r);
+  const title = `Κάμερες ${R.el} live · ${cams.length} κάμερες καιρού | ${BRAND}`;
+  const desc = clip(`Live κάμερες ${R.el}: ${cams.length} ζωντανές κάμερες καιρού, ${R.places}. Δες τον καιρό τώρα, δωρεάν.`, 158);
+  const jsonld = {
+    '@context': 'https://schema.org',
+    '@graph': [
+      {
+        '@type': 'CollectionPage', '@id': canonical, url: canonical, name: title, description: desc, inLanguage: 'el',
+        isPartOf: { '@id': SITE + '/#website' },
+        about: { '@type': 'Place', name: R.el, address: { '@type': 'PostalAddress', addressRegion: R.el, addressCountry: 'GR' } },
+        mainEntity: { '@type': 'ItemList', itemListElement: cams.map((c, i) => ({ '@type': 'ListItem', position: i + 1, name: c.name.el, url: SITE + url(c) })) }
+      },
+      breadcrumb([[BRAND, SITE + '/'], ['Κάμερες', SITE + '/kameres/'], [R.el, canonical]])
+    ]
+  };
+  const others = Object.keys(REGIONS).filter((o) => o !== r);
+  return `${head({ title, desc, canonical, jsonld })}
+  <main class="wrap">
+    <nav class="crumbs" aria-label="Breadcrumb"><a href="/">Αρχική</a> › <a href="/kameres/">Κάμερες</a> › <span>${esc(R.el)}</span></nav>
+    <h1>${esc(R.el)} <em>${cams.length} ζωντανές κάμερες καιρού</em></h1>
+    <p class="lead">${esc(R.places)}. Διάλεξε μια κάμερα για να δεις την εικόνα τώρα.</p>
+    <div class="actions">
+      <a class="btn btn--primary" href="/#perioxi/${r}">▶ Δες τες ζωντανά</a>
+      <button class="btn" type="button" id="share">🔗 Κοινοποίηση</button>
+    </div>
+    <section>${camGrid(cams, 4)}</section>
+    <section><h2>Άλλες περιοχές</h2><ul class="near">${others.map((o) => `<li><a href="${regionUrl(o)}"><b>${esc(REGIONS[o].el)}</b><small>${CAMS.filter((c) => c.region === o).length} κάμερες</small></a></li>`).join('')}<li><a href="/kameres/"><b>Όλες οι κάμερες</b><small>${CAMS.length} κάμερες</small></a></li></ul></section>
+  </main>${foot()}
+  <script>
+    (function () {
+      var b = document.getElementById('share'); if (!b) return;
+      var u = ${JSON.stringify(canonical)}, label = b.textContent;
+      b.onclick = function () {
+        if (navigator.share) { navigator.share({ title: document.title, url: u }).catch(function () {}); return; }
+        if (navigator.clipboard) navigator.clipboard.writeText(u).then(function () { b.textContent = '✓ Αντιγράφηκε'; setTimeout(function () { b.textContent = label; }, 2000); });
+      };
+    })();
+  </script>
+</body>
+</html>
+`;
+}
+
 // ── All cameras ─────────────────────────────────────────────────
 function listPage() {
   const canonical = SITE + '/kameres/';
@@ -198,10 +253,7 @@ function listPage() {
   };
   const groups = Object.keys(REGIONS).map((r) => {
     const cams = CAMS.filter((c) => c.region === r);
-    return `<section><h2>${esc(REGIONS[r].el)} <small>${cams.length} κάμερες</small></h2><ul class="grid">${cams.map((c) => {
-      const still = stillOf(c);
-      return `<li><a href="${url(c)}">${still ? `<img src="${esc(still)}" alt="" loading="lazy" width="640" height="360">` : '<span class="ph"></span>'}<b>${esc(c.name.el)}</b><small>${esc(c.area.el)}${hasVideo(c) ? ' · <i>LIVE</i>' : ''}</small></a></li>`;
-    }).join('')}</ul></section>`;
+    return `<section><h2><a class="h2link" href="${regionUrl(r)}">${esc(REGIONS[r].el)}</a> <small>${cams.length} κάμερες</small></h2>${camGrid(cams)}</section>`;
   }).join('\n    ');
   return `${head({ title, desc, canonical, jsonld })}
   <main class="wrap">
@@ -242,8 +294,9 @@ for (const c of CAMS) {
   }, null, 2));
 }
 write('kameres/index.html', listPage());
+for (const r of Object.keys(REGIONS)) write(`kameres/${REGIONS[r].slug}/index.html`, regionPage(r));
 
-const urls = [['/', '1.0', 'daily'], ['/kameres/', '0.9', 'daily'], ...CAMS.map((c) => [url(c), '0.8', 'daily'])];
+const urls = [['/', '1.0', 'daily'], ['/kameres/', '0.9', 'daily'], ...Object.keys(REGIONS).map((r) => [regionUrl(r), '0.9', 'daily']), ...CAMS.map((c) => [url(c), '0.8', 'daily'])];
 write('sitemap.xml', `<?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
 ${urls.map(([u, p, f]) => `  <url><loc>${SITE}${u}</loc><lastmod>${today}</lastmod><changefreq>${f}</changefreq><priority>${p}</priority></url>`).join('\n')}

@@ -339,6 +339,17 @@ html[lang="el"] .lang [data-l="el"], html[lang="en"] .lang [data-l="en"] { backg
 .card__wx[hidden] { display: none; }
 .card__wx .wxi { width: 24px; height: 24px; }
 .fact--wx[hidden] { display: none; }
+/* Sunrise · sunset · golden hour in the camera viewer (sun.js) */
+.sunrow { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 8px; }
+.sunrow[hidden] { display: none; }
+.sunrow__c { padding: 10px 6px; border-radius: 14px; background: rgba(255, 255, 255, .04); border: 1px solid var(--line); text-align: center; min-width: 0; }
+.sunrow__c b { display: block; font: 700 .98rem var(--ui); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.sunrow__c span { display: block; font-size: .72rem; color: var(--mist); margin-top: 2px; }
+.sunrow__i { display: block; width: 24px; height: 24px; margin: 0 auto 4px; fill: none; stroke: var(--dawn); stroke-width: 1.7; stroke-linecap: round; stroke-linejoin: round; }
+.sunrow__c--gold { background: linear-gradient(160deg, rgba(255, 178, 74, .12), rgba(255, 122, 61, .06)); border-color: rgba(255, 178, 74, .3); }
+.sunrow__c--gold b { font-size: .9rem; color: #ffd08a; }
+.sunrow__c--gold.is-now { border-color: var(--dawn); box-shadow: 0 0 18px rgba(255, 178, 74, .35); }
+.sunrow__c--gold.is-now span { color: var(--dawn); font-weight: 700; }
 .facts--4 { grid-template-columns: repeat(2, 1fr) !important; }
 .fact--wx .wxi { display: block; width: 30px; height: 30px; margin: 0 auto 6px; }
 .wxi { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -391,6 +402,17 @@ html[lang="el"] .lang [data-l="el"], html[lang="en"] .lang [data-l="en"] { backg
   transition: transform .6s var(--ease), border-color .4s;
 }
 .region:hover { transform: translateY(-6px); border-color: rgba(255, 255, 255, .25); }
+.region { cursor: pointer; color: inherit; }
+.region:focus-visible { outline: 2px solid var(--dawn); outline-offset: 3px; }
+/* Link to the region's own page, top-right of the card */
+.region__link {
+  position: absolute; top: 16px; right: 16px; z-index: 2; display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px; border-radius: 999px; font: 600 .82rem var(--ui); color: var(--snow); text-decoration: none;
+  background: rgba(7, 13, 26, .45); border: 1px solid rgba(255, 255, 255, .22); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px);
+  transition: background .25s, border-color .25s;
+}
+.region__link:hover, .region__link:focus-visible { background: rgba(255, 178, 74, .2); border-color: var(--dawn); }
+.region__link svg { width: 16px; height: 16px; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; }
 .region__art { position: absolute; inset: 0; z-index: -1; transition: transform 1.2s var(--ease); }
 .region:hover .region__art { transform: scale(1.06); }
 .region__art svg { position: absolute; left: 0; bottom: 0; width: 100%; height: 60%; }
