@@ -1860,30 +1860,37 @@
       if (f._honey) return; // a bot filled the hidden field
       if (!f.name.trim() || !f.place.trim() || !(f.phone.trim() || f.email.trim())) { say(t('pr.need')); return; }
       send.disabled = true;
-      const label = $('span', send).textContent;
       $('span', send).textContent = t('pr.sending');
-      try {
-        const r = await fetch(`https://formsubmit.co/ajax/${PROPOSE_TO}`, {
-          method: 'POST',
-          headers: { 'content-type': 'application/json', accept: 'application/json' },
-          body: JSON.stringify({
-            _subject: `Πρόταση νέας κάμερας: ${f.place}`, _template: 'table', _captcha: 'false', ...(f.email ? { _replyto: f.email } : {}),
-            'Ονοματεπώνυμο': f.name, 'Τηλέφωνο': f.phone, 'Email': f.email, 'Επιχείρηση': f.business, 'Τοποθεσία': f.place, 'Μήνυμα': f.message,
-            'Γλώσσα': lang, 'Σελίδα': location.href
-          })
-        });
-        const d = await r.json().catch(() => ({}));
-        if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
-        form.reset();
-        say(t('pr.ok'), true);
-      } catch (err) {
-        const why = String((err && err.message) || '').replace(/[<>&]/g, '').slice(0, 200);
-        say(`${t('pr.fail')} <a href="mailto:${PROPOSE_TO}">${PROPOSE_TO}</a>${why ? `<br><small>(${why})</small>` : ''}`);
-      } finally {
-        send.disabled = false;
-        $('span', send).textContent = label;
+      // Classic form POST (page goes to FormSubmit and comes back with ?protasi=ok). More reliable on
+      // phones than a cross-site fetch, and on the very first use FormSubmit shows its activation notice.
+      const back = new URL(location.pathname, location.origin);
+      back.searchParams.set('protasi', 'ok');
+      back.hash = 'protasi';
+      const fields = {
+        _subject: `Πρόταση νέας κάμερας: ${f.place}`, _template: 'table', _captcha: 'false', _next: back.href,
+        ...(f.email ? { _replyto: f.email } : {}),
+        'Ονοματεπώνυμο': f.name, 'Τηλέφωνο': f.phone, 'Email': f.email, 'Επιχείρηση': f.business, 'Τοποθεσία': f.place, 'Μήνυμα': f.message,
+        'Γλώσσα': lang, 'Σελίδα': location.origin + location.pathname
+      };
+      const out = document.createElement('form');
+      out.method = 'POST';
+      out.action = `https://formsubmit.co/${PROPOSE_TO}`;
+      out.acceptCharset = 'UTF-8';
+      out.style.display = 'none';
+      for (const [k, v] of Object.entries(fields)) {
+        const i = document.createElement('input');
+        i.type = 'hidden'; i.name = k; i.value = v == null ? '' : String(v);
+        out.appendChild(i);
       }
+      document.body.appendChild(out);
+      out.submit();
     });
+    if (new URLSearchParams(location.search).get('protasi') === 'ok') {
+      history.replaceState(null, '', location.pathname);
+      open();
+      form.hidden = true;
+      say(t('pr.ok'), true);
+    }
     if (location.hash === '#protasi') open();
   }
 
