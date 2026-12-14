@@ -1518,7 +1518,6 @@
       if (on[k]) { if (l) l.addTo(map); ({ radar, bolt, snow, st: paintStations })[k](); } else if (l) map.removeLayer(l);
       draw();
     }
-    const ctl = Lf.control({ position: 'bottomleft' });
     let el;
     function draw() {
       if (!el) return;
@@ -1531,16 +1530,14 @@
       el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>')
         + row('snow', '<i class="mapwx__snow"></i>') + row('st', '<i class="mapwx__st"></i>');
     }
-    ctl.onAdd = () => {
-      el = Lf.DomUtil.create('div', 'mapwx');
-      Lf.DomEvent.disableClickPropagation(el);
-      el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (k) toggle(k); });
-      el.redraw = draw;
-      draw();
-      return el;
-    };
-    ctl.addTo(map);
-    wxCtl = ctl;
+    // the layer switches sit under the map (not on it), so nothing covers the map or its buttons
+    el = document.getElementById('mapWx') || document.createElement('div');
+    el.id = 'mapWx';
+    el.className = 'mapwx mapwx--below';
+    if (!el.parentNode) map.getContainer().after(el);
+    el.addEventListener('click', (e) => { const k = e.target.closest('button')?.dataset.k; if (k) toggle(k); });
+    draw();
+    wxCtl = draw;
     radar();
     bolt();
     snow();
@@ -1556,7 +1553,7 @@
     });
     camMap.closePopup();
     mapSwitch?.getContainer()?.redraw?.();
-    wxCtl?.getContainer()?.redraw?.();
+    wxCtl?.();
   }
 
   function mapFailed() {

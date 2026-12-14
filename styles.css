@@ -1150,3 +1150,7 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .pin--st .pin__dot { background: #2fbf71; box-shadow: 0 0 0 4px rgba(47, 191, 113, .25), 0 2px 8px #000; }
 .mapwx__st { background: #2fbf71 !important; border: 2px solid #fff !important; }
 .mpop__temp { display: block; margin: -4px 0 8px; font: 800 1.6rem/1.1 var(--ui); color: #2fbf71; font-variant-numeric: tabular-nums; }
+/* layer switches under the map instead of on it */
+.mapwx--below { margin-top: 8px; grid-template-columns: repeat(4, 1fr); backdrop-filter: none; -webkit-backdrop-filter: none; }
+.mapwx--below button { padding: 8px 10px 8px 8px; font-size: 12px; }
+@media (max-width: 640px) { .mapwx--below { grid-template-columns: 1fr 1fr; } }
