@@ -1160,3 +1160,5 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .pin--live .pin__dot { background: var(--glacier); box-shadow: 0 0 0 4px rgba(78, 171, 232, .25), 0 2px 8px #000; }
 .pin--live .pin__dot::after { border-color: var(--glacier); }
 .pin--still .pin__dot { background: var(--live); box-shadow: 0 0 0 4px rgba(255, 77, 94, .25), 0 2px 8px #000; }
+.pin.pin--off .pin__dot { background: #7b8394; box-shadow: 0 0 0 4px rgba(123, 131, 148, .25), 0 2px 8px #000; }
+.pin.pin--off .pin__dot::after { display: none; }
