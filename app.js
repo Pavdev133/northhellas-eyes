@@ -1876,8 +1876,9 @@
         if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
         form.reset();
         say(t('pr.ok'), true);
-      } catch {
-        say(`${t('pr.fail')} <a href="mailto:${PROPOSE_TO}">${PROPOSE_TO}</a>`);
+      } catch (err) {
+        const why = String((err && err.message) || '').replace(/[<>&]/g, '').slice(0, 200);
+        say(`${t('pr.fail')} <a href="mailto:${PROPOSE_TO}">${PROPOSE_TO}</a>${why ? `<br><small>(${why})</small>` : ''}`);
       } finally {
         send.disabled = false;
         $('span', send).textContent = label;
