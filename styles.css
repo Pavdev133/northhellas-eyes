@@ -1156,3 +1156,7 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 @media (max-width: 640px) { .mapwx--below { grid-template-columns: 1fr 1fr; } }
 .mapwx--below { grid-template-columns: repeat(3, 1fr); }
 @media (max-width: 640px) { .mapwx--below { grid-template-columns: 1fr 1fr; } .mapwx--below button:last-child:nth-child(odd) { grid-column: 1 / -1; } }
+/* map dots (per user): working cameras blue, photo-only (Δερβένι) red, offline grey */
+.pin--live .pin__dot { background: var(--glacier); box-shadow: 0 0 0 4px rgba(78, 171, 232, .25), 0 2px 8px #000; }
+.pin--live .pin__dot::after { border-color: var(--glacier); }
+.pin--still .pin__dot { background: var(--live); box-shadow: 0 0 0 4px rgba(255, 77, 94, .25), 0 2px 8px #000; }

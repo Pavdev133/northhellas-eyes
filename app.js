@@ -1264,7 +1264,7 @@
   }
 
   function pinIcon(Lf, cam) {
-    const live = (cam.hls ? ' pin--live' : '') + (camStatus[cam.id] === 'off' ? ' pin--off' : '');
+    const live = cam.stillOnly ? ' pin--still' : (cam.hls ? ' pin--live' : '') + (camStatus[cam.id] === 'off' ? ' pin--off' : '');
     const beam = cam.dir != null ? `<i class="pin__beam" style="transform: rotate(${cam.dir}deg)"></i>` : '';
     return Lf.divIcon({
       className: 'pin' + live,
