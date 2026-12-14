@@ -1386,15 +1386,14 @@
   const RADAR_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
   const LI_WMS = 'https://view.eumetsat.int/geoserver/wms';
   let wxCtl = null;
-  let mapWxRepaint = null; // set once the map is up; weather updates repaint the station and snow pins
+  let mapWxRepaint = null; // set once the map is up; weather updates repaint the station pins
   function mapWeather(Lf, map) {
     map.createPane('wxPane').style.zIndex = 350; // above the basemap and its labels, under the pins
-    map.createPane('snowPane').style.zIndex = 340;
     map.createPane('stPane').style.zIndex = 620; // weather-station pins sit above the camera pins' beams
     let saved = {};
     try { saved = JSON.parse(store.get('nhe-map-wx') || '{}'); } catch { /* keep defaults */ }
-    const on = { radar: true, bolt: true, snow: true, st: true, ...saved };
-    const state = { radar: { layer: null, time: null, fail: false }, bolt: { layer: null, time: null, fail: false }, snow: { layer: null, time: null, fail: false, n: 0 }, st: { layer: null } };
+    const on = { radar: true, bolt: true, st: true, ...saved };
+    const state = { radar: { layer: null, time: null, fail: false }, bolt: { layer: null, time: null, fail: false }, st: { layer: null } };
     const hm = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
 
     function radar() {
@@ -1429,60 +1428,6 @@
       state.bolt.time = new Date(stamp * 300000);
       draw();
     }
-    // Snow: a soft white field where the ground is snow-covered (model grid, /snow), plus the depth at each camera.
-    let grid = null;
-    function snow() {
-      if (!on.snow) return;
-      getJson('/snow').then((d) => { grid = d; state.snow.fail = false; state.snow.time = new Date(d.at); paintSnow(); })
-        .catch(() => { state.snow.fail = true; paintSnow(); });
-    }
-    function paintSnow() {
-      if (state.snow.layer) map.removeLayer(state.snow.layer);
-      const g = Lf.layerGroup();
-      // One soft image for the whole snow field: each grid point is a radial gradient painted on a canvas.
-      // (A CSS blur on the map pane showed up as grey squares on some Android phones.)
-      const pts = grid ? grid.pts : [];
-      if (pts.length) {
-        const st = grid.step, PX = 24;
-        let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
-        pts.forEach(([la, lo]) => { la0 = Math.min(la0, la); la1 = Math.max(la1, la); lo0 = Math.min(lo0, lo); lo1 = Math.max(lo1, lo); });
-        const pad = 2; // cells of margin so the glow can fade out
-        const cols = Math.round((lo1 - lo0) / st) + 1 + pad * 2, rows = Math.round((la1 - la0) / st) + 1 + pad * 2;
-        const cv = document.createElement('canvas');
-        cv.width = cols * PX; cv.height = rows * PX;
-        const cx = cv.getContext('2d');
-        pts.forEach(([la, lo, depth, fall]) => {
-          const op = depth >= 50 ? .8 : depth >= 20 ? .65 : depth >= 5 ? .5 : .32;
-          const x = ((lo - lo0) / st + pad + .5) * PX, y = ((la1 - la) / st + pad + .5) * PX, r = PX * 1.25;
-          const rgb = fall > 0 && depth < 1 ? '191,227,255' : '255,255,255';
-          const gr = cx.createRadialGradient(x, y, 0, x, y, r);
-          gr.addColorStop(0, `rgba(${rgb},${op})`);
-          gr.addColorStop(.55, `rgba(${rgb},${op * .7})`);
-          gr.addColorStop(1, `rgba(${rgb},0)`);
-          cx.fillStyle = gr;
-          cx.fillRect(x - r, y - r, r * 2, r * 2);
-        });
-        const south = la0 - (pad + .5) * st, north = la1 + (pad + .5) * st;
-        const west = lo0 - (pad + .5) * st, east = lo1 + (pad + .5) * st;
-        Lf.imageOverlay(cv.toDataURL('image/png'), [[south, west], [north, east]], { pane: 'snowPane', interactive: false }).addTo(g);
-      }
-      let n = 0;
-      CAMS.forEach((cam) => {
-        const w = wx[cam.id];
-        if (!cam.ll || !w || !(w.snow >= 1 || w.sfall > 0)) return;
-        n++;
-        // short «❄ 15» while zoomed out (pins are close together), «❄ 15 εκ. · χιονίζει» once the labels show
-        const txt = `${w.snow >= 1 ? `<b>${w.snow}</b><em> ${t('map.wx.cm')}</em>` : ''}${w.sfall > 0 ? `<em>${w.snow >= 1 ? ' · ' : ' '}${t('map.wx.snowing')}</em>` : ''}`;
-        Lf.marker(cam.ll, {
-          pane: 'stPane', interactive: false, keyboard: false,
-          icon: Lf.divIcon({ className: 'snowtag', html: `<span>❄ ${txt}</span>`, iconSize: null, iconAnchor: [-12, 26] })
-        }).addTo(g);
-      });
-      state.snow.n = n + (grid ? grid.pts.length : 0);
-      state.snow.layer = g;
-      if (on.snow) g.addTo(map);
-      draw();
-    }
     // The network's own weather stations (Weathercloud): a thermometer pin with the latest temperature.
     function paintStations() {
       if (state.st.layer) map.removeLayer(state.st.layer);
@@ -1509,13 +1454,13 @@
       state.st.layer = g;
       if (on.st) g.addTo(map);
     }
-    mapWxRepaint = () => { paintStations(); if (on.snow) paintSnow(); };
+    mapWxRepaint = () => { paintStations(); };
 
     function toggle(k) {
       on[k] = !on[k];
       store.set('nhe-map-wx', JSON.stringify(on));
       const l = state[k].layer;
-      if (on[k]) { if (l) l.addTo(map); ({ radar, bolt, snow, st: paintStations })[k](); } else if (l) map.removeLayer(l);
+      if (on[k]) { if (l) l.addTo(map); ({ radar, bolt, st: paintStations })[k](); } else if (l) map.removeLayer(l);
       draw();
     }
     let el;
@@ -1523,12 +1468,10 @@
       if (!el) return;
       const row = (k, icon) => {
         const st = state[k];
-        const note = !on[k] || k === 'st' ? '' : st.fail ? '✕' : k === 'bolt' ? t('map.wx.live')
-          : k === 'snow' ? (st.time ? (st.n ? '' : t('map.wx.nosnow')) : '…') : st.time ? hm(st.time) : '…';
+        const note = !on[k] || k === 'st' ? '' : st.fail ? '✕' : k === 'bolt' ? t('map.wx.live') : st.time ? hm(st.time) : '…';
         return `<button type="button" data-k="${k}" class="${on[k] ? 'is-on' : ''}" aria-pressed="${on[k]}"${st.fail && on[k] ? ` title="${t('map.wx.none')}"` : ''}>${icon}<span>${t('map.wx.' + k)}</span>${note ? `<small>${note}</small>` : ''}</button>`;
       };
-      el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>')
-        + row('snow', '<i class="mapwx__snow"></i>') + row('st', '<i class="mapwx__st"></i>');
+      el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>') + row('st', '<i class="mapwx__st"></i>');
     }
     // the layer switches sit under the map (not on it), so nothing covers the map or its buttons
     el = document.getElementById('mapWx') || document.createElement('div');
@@ -1540,10 +1483,8 @@
     wxCtl = draw;
     radar();
     bolt();
-    snow();
     paintStations();
     setInterval(() => { if (document.visibilityState === 'visible') { radar(); bolt(); } }, 5 * 60 * 1000);
-    setInterval(() => { if (document.visibilityState === 'visible') snow(); }, 30 * 60 * 1000);
   }
 
   function mapLang() {
