@@ -45,7 +45,8 @@
       'map.load': 'Φόρτωση χάρτη', 'map.records': 'Ξεχωριστά σημεία του δικτύου',
       'map.loading': 'Φόρτωση χάρτη…', 'map.hint': 'Πάτησε μια κουκκίδα για να ανοίξεις την κάμερα.',
       'map.hintTouch': 'Πάτησε τον χάρτη για να τον μετακινήσεις, ή μια κουκκίδα για να ανοίξεις την κάμερα.',
-      'map.wx.radar': 'Ραντάρ βροχής', 'map.wx.bolt': 'Κεραυνοί', 'map.wx.none': 'Δεν φορτώνει τώρα', 'map.wx.live': 'ζωντανά',
+      'nav.propose': 'Προσθήκη κάμερας', 'pr.title1': 'Μια κάμερα', 'pr.title2': 'στον τόπο σου;', 'pr.lead': 'Στείλτε μας την πρότασή σας για να εγκαταστήσουμε κάμερα στην περιοχή σας, κατόπιν αξιολόγησης.', 'pr.ad': 'Η επιχείρηση ή το κατάστημα που φιλοξενεί την κάμερα διαφημίζεται στην ιστοσελίδα μας: με το όνομα και τον σύνδεσμό του στη σελίδα της κάμερας και πάνω στην εικόνα.', 'pr.name': 'Ονοματεπώνυμο', 'pr.phone': 'Τηλέφωνο', 'pr.email': 'Email', 'pr.biz': 'Επιχείρηση / κατάστημα (αν υπάρχει)', 'pr.place': 'Τοποθεσία (χωριό, πόλη)', 'pr.msg': 'Τι θα βλέπει η κάμερα; Γράψτε μας λίγα λόγια', 'pr.send': 'Αποστολή πρότασης', 'pr.sending': 'Αποστολή…', 'pr.ok': 'Ευχαριστούμε! Λάβαμε την πρότασή σας και θα επικοινωνήσουμε σύντομα μαζί σας.', 'pr.fail': 'Κάτι πήγε στραβά. Δοκιμάστε ξανά ή στείλτε μας email στο', 'pr.need': 'Συμπληρώστε όνομα, τοποθεσία και τηλέφωνο ή email.',
+      'map.wx.radar': 'Ραντάρ βροχής', 'map.wx.bolt': 'Κεραυνοί', 'map.wx.none': 'Δεν φορτώνει τώρα', 'map.wx.live': 'ζωντανά', 'map.wx.snow': 'Χιόνι', 'map.wx.st': 'Μετ. σταθμοί', 'map.wx.nosnow': 'πουθενά', 'map.wx.cm': 'εκ.', 'map.wx.snowing': 'χιονίζει', 'map.st.more': 'Όλες οι μετρήσεις στο Weathercloud', 'map.st.own': 'Σταθμός του δικτύου',
       'map.style.sat': 'Δορυφόρος', 'map.style.topo': 'Ανάγλυφο', 'map.style.dark': 'Σκούρος',
       'map.open': 'Άνοιγμα κάμερας', 'map.fail': 'Ο χάρτης δεν φόρτωσε. Άνοιξέ τον στο Google Maps',
       'rec.high': 'Η ψηλότερη', 'rec.first': 'Η πρώτη', 'rec.west': 'Η δυτικότερη', 'rec.east': 'Η ανατολικότερη', 'rec.north': 'Η βορειότερη',
@@ -166,7 +167,8 @@
       'map.load': 'Load map', 'map.records': 'Network highlights',
       'map.loading': 'Loading map…', 'map.hint': 'Tap a dot to open that camera.',
       'map.hintTouch': 'Tap the map to move it, or tap a dot to open that camera.',
-      'map.wx.radar': 'Rain radar', 'map.wx.bolt': 'Lightning', 'map.wx.none': 'Not available now', 'map.wx.live': 'live',
+      'nav.propose': 'Add a camera', 'pr.title1': 'A camera', 'pr.title2': 'in your place?', 'pr.lead': 'Send us your proposal to install a camera in your area, subject to our evaluation.', 'pr.ad': 'The business or shop that hosts the camera is advertised on our website: with its name and link on the camera page and on the picture.', 'pr.name': 'Full name', 'pr.phone': 'Phone', 'pr.email': 'Email', 'pr.biz': 'Business / shop (if any)', 'pr.place': 'Location (village, town)', 'pr.msg': 'What would the camera see? Tell us a few words', 'pr.send': 'Send proposal', 'pr.sending': 'Sending…', 'pr.ok': 'Thank you! We received your proposal and will get in touch soon.', 'pr.fail': 'Something went wrong. Please try again or email us at', 'pr.need': 'Please fill in name, location and a phone or email.',
+      'map.wx.radar': 'Rain radar', 'map.wx.bolt': 'Lightning', 'map.wx.none': 'Not available now', 'map.wx.live': 'live', 'map.wx.snow': 'Snow', 'map.wx.st': 'Weather stations', 'map.wx.nosnow': 'none', 'map.wx.cm': 'cm', 'map.wx.snowing': 'snowing', 'map.st.more': 'All readings on Weathercloud', 'map.st.own': 'Network station',
       'map.style.sat': 'Satellite', 'map.style.topo': 'Terrain', 'map.style.dark': 'Dark',
       'map.open': 'Open camera', 'map.fail': 'The map didn’t load. Open it on Google Maps',
       'rec.high': 'Highest', 'rec.first': 'First', 'rec.west': 'Westernmost', 'rec.east': 'Easternmost', 'rec.north': 'Northernmost',
@@ -676,6 +678,7 @@
   function paintWeather() {
     $$('#grid .card').forEach((card) => { const cam = camById(card.dataset.id); if (cam) paintCardWx(card, cam); });
     if (current) paintViewerWx();
+    if (mapWxRepaint) mapWxRepaint();
   }
 
   async function getJson(url) {
@@ -1383,10 +1386,15 @@
   const RADAR_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
   const LI_WMS = 'https://view.eumetsat.int/geoserver/wms';
   let wxCtl = null;
+  let mapWxRepaint = null; // set once the map is up; weather updates repaint the station and snow pins
   function mapWeather(Lf, map) {
     map.createPane('wxPane').style.zIndex = 350; // above the basemap and its labels, under the pins
-    const on = { radar: true, bolt: true, ...(JSON.parse(store.get('nhe-map-wx') || '{}')) };
-    const state = { radar: { layer: null, time: null, fail: false }, bolt: { layer: null, time: null, fail: false } };
+    map.createPane('snowPane').style.zIndex = 340;
+    map.createPane('stPane').style.zIndex = 620; // weather-station pins sit above the camera pins' beams
+    let saved = {};
+    try { saved = JSON.parse(store.get('nhe-map-wx') || '{}'); } catch { /* keep defaults */ }
+    const on = { radar: true, bolt: true, snow: true, st: true, ...saved };
+    const state = { radar: { layer: null, time: null, fail: false }, bolt: { layer: null, time: null, fail: false }, snow: { layer: null, time: null, fail: false, n: 0 }, st: { layer: null } };
     const hm = (d) => d.toLocaleTimeString(locale(), { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
 
     function radar() {
@@ -1421,11 +1429,70 @@
       state.bolt.time = new Date(stamp * 300000);
       draw();
     }
+    // Snow: a soft white field where the ground is snow-covered (model grid, /snow), plus the depth at each camera.
+    let grid = null;
+    function snow() {
+      if (!on.snow) return;
+      getJson('/snow').then((d) => { grid = d; state.snow.fail = false; state.snow.time = new Date(d.at); paintSnow(); })
+        .catch(() => { state.snow.fail = true; paintSnow(); });
+    }
+    function paintSnow() {
+      if (state.snow.layer) map.removeLayer(state.snow.layer);
+      const g = Lf.layerGroup();
+      const half = grid ? grid.step / 2 : 0;
+      (grid ? grid.pts : []).forEach(([la, lo, depth, fall]) => {
+        const op = depth >= 50 ? .8 : depth >= 20 ? .65 : depth >= 5 ? .5 : .32;
+        Lf.rectangle([[la - half, lo - half], [la + half, lo + half]], { pane: 'snowPane', stroke: false, fillColor: fall > 0 && depth < 1 ? '#bfe3ff' : '#ffffff', fillOpacity: op, interactive: false }).addTo(g);
+      });
+      let n = 0;
+      CAMS.forEach((cam) => {
+        const w = wx[cam.id];
+        if (!cam.ll || !w || !(w.snow >= 1 || w.sfall > 0)) return;
+        n++;
+        // short «❄ 15» while zoomed out (pins are close together), «❄ 15 εκ. · χιονίζει» once the labels show
+        const txt = `${w.snow >= 1 ? `<b>${w.snow}</b><em> ${t('map.wx.cm')}</em>` : ''}${w.sfall > 0 ? `<em>${w.snow >= 1 ? ' · ' : ' '}${t('map.wx.snowing')}</em>` : ''}`;
+        Lf.marker(cam.ll, {
+          pane: 'stPane', interactive: false, keyboard: false,
+          icon: Lf.divIcon({ className: 'snowtag', html: `<span>❄ ${txt}</span>`, iconSize: null, iconAnchor: [-12, 26] })
+        }).addTo(g);
+      });
+      state.snow.n = n + (grid ? grid.pts.length : 0);
+      state.snow.layer = g;
+      if (on.snow) g.addTo(map);
+      draw();
+    }
+    // The network's own weather stations (Weathercloud): a thermometer pin with the latest temperature.
+    function paintStations() {
+      if (state.st.layer) map.removeLayer(state.st.layer);
+      const g = Lf.layerGroup();
+      STATIONS.filter((s) => s.ll).forEach((s) => {
+        const v = stWx[s.code];
+        const temp = v && typeof v.temp === 'number' ? deg(v.temp, 1) : '–';
+        const mk = Lf.marker(s.ll, {
+          pane: 'stPane', title: L(s.name), riseOnHover: true,
+          icon: Lf.divIcon({ className: 'stpin', html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.6"/></svg><b>${temp}</b>`, iconSize: null, iconAnchor: [12, 14] })
+        });
+        mk.bindPopup(() => {
+          const box = document.createElement('div');
+          box.className = 'mpop mpop--st';
+          const href = `https://app.weathercloud.net/d${s.code}`;
+          box.innerHTML = `<span class="mpop__area">${t('map.st.own')}</span><strong class="mpop__name">${L(s.name)}</strong>`
+            + `<a class="mpop__sticker" href="${href}" target="_blank" rel="noopener"><img src="https://app.weathercloud.net/device/sticker/${s.code}" alt="Weathercloud ${L(s.name)}" loading="lazy"></a>`
+            + `<a class="mpop__open" href="${href}" target="_blank" rel="noopener">${t('map.st.more')} ↗</a>`;
+          return box;
+        }, { className: 'mpop-wrap', maxWidth: 260, minWidth: 220, autoPanPadding: [20, 70] });
+        mk.addTo(g);
+      });
+      state.st.layer = g;
+      if (on.st) g.addTo(map);
+    }
+    mapWxRepaint = () => { paintStations(); if (on.snow) paintSnow(); };
+
     function toggle(k) {
       on[k] = !on[k];
       store.set('nhe-map-wx', JSON.stringify(on));
       const l = state[k].layer;
-      if (on[k]) { if (l) l.addTo(map); (k === 'radar' ? radar : bolt)(); } else if (l) map.removeLayer(l);
+      if (on[k]) { if (l) l.addTo(map); ({ radar, bolt, snow, st: paintStations })[k](); } else if (l) map.removeLayer(l);
       draw();
     }
     const ctl = Lf.control({ position: 'bottomleft' });
@@ -1434,10 +1501,12 @@
       if (!el) return;
       const row = (k, icon) => {
         const st = state[k];
-        const note = !on[k] ? '' : st.fail ? t('map.wx.none') : k === 'bolt' ? t('map.wx.live') : st.time ? hm(st.time) : '…';
-        return `<button type="button" data-k="${k}" class="${on[k] ? 'is-on' : ''}" aria-pressed="${on[k]}">${icon}<span>${t('map.wx.' + k)}</span>${note ? `<small>${note}</small>` : ''}</button>`;
+        const note = !on[k] || k === 'st' ? '' : st.fail ? '✕' : k === 'bolt' ? t('map.wx.live')
+          : k === 'snow' ? (st.time ? (st.n ? '' : t('map.wx.nosnow')) : '…') : st.time ? hm(st.time) : '…';
+        return `<button type="button" data-k="${k}" class="${on[k] ? 'is-on' : ''}" aria-pressed="${on[k]}"${st.fail && on[k] ? ` title="${t('map.wx.none')}"` : ''}>${icon}<span>${t('map.wx.' + k)}</span>${note ? `<small>${note}</small>` : ''}</button>`;
       };
-      el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>');
+      el.innerHTML = row('radar', '<i class="mapwx__rain"></i>') + row('bolt', '<i class="mapwx__bolt"></i>')
+        + row('snow', '<i class="mapwx__snow"></i>') + row('st', '<i class="mapwx__st"></i>');
     }
     ctl.onAdd = () => {
       el = Lf.DomUtil.create('div', 'mapwx');
@@ -1451,7 +1520,10 @@
     wxCtl = ctl;
     radar();
     bolt();
+    snow();
+    paintStations();
     setInterval(() => { if (document.visibilityState === 'visible') { radar(); bolt(); } }, 5 * 60 * 1000);
+    setInterval(() => { if (document.visibilityState === 'visible') snow(); }, 30 * 60 * 1000);
   }
 
   function mapLang() {
@@ -1760,6 +1832,58 @@
       </li>`;
     }).join('');
     if (!dlg.open) dlg.showModal();
+  }
+
+  // ── «Προσθήκη κάμερας»: proposal form, sent by email through FormSubmit (no server of our own needed).
+  // The first proposal triggers a one-time confirmation email to this address; click it and the form is live.
+  const PROPOSE_TO = 'northellas.eyes@gmail.com';
+  function initPropose() {
+    const dlg = $('#propose');
+    if (!dlg) return;
+    const form = $('#prForm');
+    const status = $('#prStatus');
+    const send = $('#prSend');
+    const say = (html, ok) => { status.hidden = false; status.className = 'propose__status ' + (ok ? 'is-ok' : 'is-err'); status.innerHTML = html; };
+    const open = (e) => {
+      if (e) e.preventDefault();
+      $('#burger').setAttribute('aria-expanded', 'false');
+      $('#nav').classList.remove('is-open');
+      if (!dlg.open) dlg.showModal();
+    };
+    $$('a[href="#protasi"]').forEach((a) => a.addEventListener('click', open));
+    $('#prClose').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    dlg.addEventListener('close', () => { if (location.hash === '#protasi') history.replaceState(null, '', location.pathname + location.search); });
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const f = Object.fromEntries(new FormData(form));
+      if (f._honey) return; // a bot filled the hidden field
+      if (!f.name.trim() || !f.place.trim() || !(f.phone.trim() || f.email.trim())) { say(t('pr.need')); return; }
+      send.disabled = true;
+      const label = $('span', send).textContent;
+      $('span', send).textContent = t('pr.sending');
+      try {
+        const r = await fetch(`https://formsubmit.co/ajax/${PROPOSE_TO}`, {
+          method: 'POST',
+          headers: { 'content-type': 'application/json', accept: 'application/json' },
+          body: JSON.stringify({
+            _subject: `Πρόταση νέας κάμερας: ${f.place}`, _template: 'table', _captcha: 'false', ...(f.email ? { _replyto: f.email } : {}),
+            'Ονοματεπώνυμο': f.name, 'Τηλέφωνο': f.phone, 'Email': f.email, 'Επιχείρηση': f.business, 'Τοποθεσία': f.place, 'Μήνυμα': f.message,
+            'Γλώσσα': lang, 'Σελίδα': location.href
+          })
+        });
+        const d = await r.json().catch(() => ({}));
+        if (!r.ok || String(d.success) !== 'true') throw new Error(d.message || r.status);
+        form.reset();
+        say(t('pr.ok'), true);
+      } catch {
+        say(`${t('pr.fail')} <a href="mailto:${PROPOSE_TO}">${PROPOSE_TO}</a>`);
+      } finally {
+        send.disabled = false;
+        $('span', send).textContent = label;
+      }
+    });
+    if (location.hash === '#protasi') open();
   }
 
   function initEmy() {
@@ -2108,6 +2232,7 @@
     loadWeather();
     setInterval(loadWeather, WX_MS);
     initEmy();
+    initPropose();
     setInterval(loadEmy, EMY_MS);
     stampRefresh(new Date());
     document.addEventListener('visibilitychange', () => {

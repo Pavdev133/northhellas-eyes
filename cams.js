@@ -504,7 +504,8 @@ window.NHE_CAMS = [
 window.NHE_STATIONS = [
   { code: '2599145685', cam: 'derveni', ll: [40.7053462, 22.9906161], name: { el: 'Δερβένι Θεσσαλονίκης', en: 'Derveni, Thessaloniki' } },
   { code: '2651792394', cam: 'nokat', ll: [40.2710043, 22.5940042], name: { el: 'Ναυτικός Όμιλος Κατερίνης', en: 'Nautical Club of Katerini' } },
-  { code: '1838626896', cam: 'katerini', ll: [40.2794073, 22.5449565], name: { el: 'Καλλιθέα Πιερίας', en: 'Kallithea, Pieria' } }
+  { code: '1838626896', cam: 'katerini', ll: [40.2794073, 22.5449565], name: { el: 'Καλλιθέα Πιερίας', en: 'Kallithea, Pieria' } },
+  { code: '9887634909', ll: [40.2758, 22.5394], name: { el: 'Περίσταση Κατερίνης', en: 'Peristasi, Katerini' } }
 ];
 
 /* Businesses and people that support the network (from the blog sidebar). */

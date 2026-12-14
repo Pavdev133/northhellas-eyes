@@ -41,7 +41,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261213f">
+  <link rel="stylesheet" href="/styles.css?v=20261214b">
   <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
@@ -71,6 +71,7 @@
         <a href="#news" data-i18n="nav.news">News</a>
         <a href="#about" data-i18n="nav.about">About</a>
         <a href="#contact" data-i18n="nav.contact">Contact</a>
+        <a href="#protasi" class="nav__propose" data-i18n="nav.propose">Add a camera</a>
       </nav>
       <div class="topbar__end">
         <span class="clock" id="clock" title="Ώρα Ελλάδας">--:--</span>
@@ -111,7 +112,7 @@
           </h1>
           <p class="lead reveal" data-i18n="hero.lead">From Prespes to Evros, from Mount Olympus to Chalkidiki. See the weather exactly as it is right now, free, around the clock.</p>
           <div class="hero__cta reveal">
-            <a class="btn btn--primary magnetic" href="#cams"><span data-i18n="hero.cta">All cameras</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></a>
+            <a class="btn btn--primary magnetic hero__add" href="#protasi"><span data-i18n="nav.propose">Add a camera</span></a>
             <button class="btn btn--ghost magnetic" type="button" id="heroOpen"><svg viewBox="0 0 24 24"><path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3zM18 18h3v3h-3zM14 20h1M20 14h1"/></svg> <span data-i18n="hero.open">Share</span></button>
           </div>
         </div>
@@ -466,6 +467,28 @@
     </div>
   </dialog>
 
+  <dialog class="emy propose" id="propose" aria-labelledby="prTitle">
+    <div class="emy__top">
+      <h2 id="prTitle"><span data-i18n="pr.title1">A camera</span> <em data-i18n="pr.title2">in your place?</em></h2>
+      <button type="button" class="qr__close emy__close" id="prClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <p class="propose__lead" data-i18n="pr.lead">Send us your proposal to install a camera in your area, subject to our evaluation.</p>
+    <p class="propose__ad" data-i18n="pr.ad">The business or shop that hosts the camera is advertised on our website: with its name and link on the camera page and on the picture.</p>
+    <form class="propose__form" id="prForm" novalidate>
+      <label><span data-i18n="pr.name">Full name</span><input name="name" autocomplete="name" required></label>
+      <div class="propose__two">
+        <label><span data-i18n="pr.phone">Phone</span><input name="phone" type="tel" autocomplete="tel" inputmode="tel"></label>
+        <label><span data-i18n="pr.email">Email</span><input name="email" type="email" autocomplete="email"></label>
+      </div>
+      <label><span data-i18n="pr.biz">Business / shop (if any)</span><input name="business" autocomplete="organization"></label>
+      <label><span data-i18n="pr.place">Location (village, town)</span><input name="place" required></label>
+      <label><span data-i18n="pr.msg">What would the camera see? Tell us a few words</span><textarea name="message" rows="4"></textarea></label>
+      <input type="text" name="_honey" class="propose__hp" tabindex="-1" autocomplete="off" aria-hidden="true">
+      <p class="propose__status" id="prStatus" role="status" hidden></p>
+      <button type="submit" class="btn btn--primary propose__send" id="prSend"><span data-i18n="pr.send">Send proposal</span> <svg viewBox="0 0 24 24"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button>
+    </form>
+  </dialog>
+
   <dialog class="emy" id="emy" aria-labelledby="emyTitle">
     <div class="emy__top">
       <h2 id="emyTitle">Προειδοποιήσεις ΕΜΥ</h2>
@@ -479,10 +502,10 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="/cams.js?v=20261203a" defer></script>
+  <script src="/cams.js?v=20261214a" defer></script>
   <script src="/gallery.js?v=20261213a" defer></script>
   <script src="/moon.js?v=20261010a" defer></script>
   <script src="/sun.js?v=20261213a" defer></script>
-  <script src="/app.js?v=20261213f" defer></script>
+  <script src="/app.js?v=20261214b" defer></script>
 </body>
 </html>

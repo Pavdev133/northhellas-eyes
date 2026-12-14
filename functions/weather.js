@@ -37,7 +37,7 @@ async function places(pairs) {
   const q = new URLSearchParams({
     latitude: pairs.map((p) => p[0]).join(','),
     longitude: pairs.map((p) => p[1]).join(','),
-    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m',
+    current: 'temperature_2m,apparent_temperature,relative_humidity_2m,precipitation,weather_code,is_day,wind_speed_10m,wind_direction_10m,snowfall,snow_depth',
     timezone: 'Europe/Athens'
   });
   const r = await fetch(`${OM}?${q}`);
@@ -48,7 +48,8 @@ async function places(pairs) {
     return {
       temp: c.temperature_2m, feels: c.apparent_temperature, hum: c.relative_humidity_2m,
       rain: c.precipitation, code: c.weather_code, day: c.is_day,
-      wind: Math.round(c.wind_speed_10m ?? 0), wdir: c.wind_direction_10m
+      wind: Math.round(c.wind_speed_10m ?? 0), wdir: c.wind_direction_10m,
+      snow: Math.round((c.snow_depth ?? 0) * 100), sfall: c.snowfall ?? 0 // cm on the ground, cm in the last hour
     };
   });
 }

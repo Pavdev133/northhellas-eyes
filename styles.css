@@ -486,7 +486,7 @@ a.cammap__msg { color: var(--glacier); }
 .mapwx .is-on i { opacity: 1; }
 .mapwx__rain { background: linear-gradient(135deg, #9be7ff, #2f7bff 55%, #ffe14d); }
 .mapwx__bolt { background: #ffd84a; clip-path: polygon(55% 0, 15% 58%, 45% 58%, 35% 100%, 85% 38%, 55% 38%, 70% 0); border-radius: 0 !important; }
-.leaflet-wxPane-pane img, .cammap .leaflet-pane.leaflet-wxPane-pane { pointer-events: none; }
+.leaflet-wx-pane, .leaflet-wx-pane img { pointer-events: none; }
 .pin { position: relative; }
 .pin__dot {
   position: absolute; inset: 5px; border-radius: 50%; background: var(--glacier);
@@ -1103,3 +1103,46 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .emy__row[data-level="4"] .emy__kind i { background: #e5323e; }
 .emy__kind span { display: block; margin: 2px 0 0 18px; color: var(--snow); font-weight: 600; font-size: .84rem; opacity: .85; }
 .emy__row .emy__text { margin: 6px 0 0 18px; font-size: .86rem; }
+
+/* ── «Προσθήκη κάμερας» form ─────────────────────────────── */
+.propose { width: min(480px, 100vw - 24px); }
+.propose h2 em { font-style: italic; color: var(--dawn); }
+.propose__lead { margin: 0 0 10px; color: #d2dbef; font-size: .95rem; line-height: 1.5; }
+.propose__ad { margin: 0 0 16px; padding: 10px 12px; border-radius: 12px; background: rgba(255, 178, 74, .12); border: 1px solid rgba(255, 178, 74, .3); color: #ffd9a3; font-size: .86rem; line-height: 1.45; }
+.propose__form { display: grid; gap: 10px; }
+.propose__two { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.propose__form label { display: grid; gap: 4px; min-width: 0; }
+.propose__form label span { font-size: .76rem; color: var(--mist); }
+.propose__form input, .propose__form textarea { width: 100%; padding: 10px 12px; border-radius: 12px; border: 1px solid var(--line); background: rgba(255, 255, 255, .05); color: var(--snow); font: 500 1rem var(--ui); }
+.propose__form textarea { resize: vertical; min-height: 92px; }
+.propose__form input:focus, .propose__form textarea:focus { outline: none; border-color: var(--glacier); background: rgba(78, 171, 232, .08); }
+.propose__hp { position: absolute; left: -9999px; width: 1px; height: 1px; opacity: 0; }
+.propose__send { justify-content: center; margin-top: 4px; }
+.propose__send[disabled] { opacity: .6; }
+.propose__status { margin: 0; padding: 10px 12px; border-radius: 12px; font-size: .9rem; }
+.propose__status.is-ok { background: rgba(91, 227, 122, .14); color: #b9f5c6; }
+.propose__status.is-err { background: rgba(255, 77, 94, .14); color: #ffc2c8; }
+.propose__status a { color: inherit; }
+.nav .nav__propose { color: var(--dawn); }
+@media (max-width: 420px) { .propose__two { grid-template-columns: 1fr; } }
+
+/* ── Map: snow + network weather stations ───────────────── */
+.leaflet-snow-pane { filter: blur(10px); pointer-events: none; }
+.snowtag span { display: inline-block; white-space: nowrap; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .92); color: #0b2340; font: 700 11px/1.3 var(--ui); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
+.stpin { display: inline-flex !important; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border-radius: 99px; background: #fff6e6; color: #3a1f00; border: 2px solid var(--dawn); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); font: 700 11px/1 var(--ui); white-space: nowrap; }
+.stpin svg { width: 16px; height: 16px; fill: none; stroke: #e0601f; stroke-width: 2; }
+.mapwx__snow { background: radial-gradient(circle, #fff 35%, #bfe3ff 70%); border-radius: 50% !important; }
+.mapwx__st { background: #fff6e6; border: 2px solid var(--dawn); border-radius: 50% !important; }
+.mpop--st .mpop__name { display: block; margin: 2px 0 8px; }
+.mpop__sticker { display: block; margin-bottom: 8px; }
+.mpop__sticker img { display: block; width: 100%; height: auto; border-radius: 8px; }
+.mpop--st a.mpop__open { display: block; text-align: center; text-decoration: none; }
+
+.hero__add { white-space: nowrap; }
+.snowtag span b { font-weight: 800; }
+.cammap:not(.cammap--labels) .snowtag em { display: none; }
+.snowtag em { font-style: normal; }
+/* the layer switches as a compact 2 × 2 block, so they don't cover the map on phones */
+.mapwx { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; }
+.mapwx button { padding: 5px 8px 5px 6px; gap: 5px; font-size: 11px; }
+.mapwx button small { font-size: 10px; padding-left: 4px; }
