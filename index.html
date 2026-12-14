@@ -42,7 +42,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261215g">
+  <link rel="stylesheet" href="/styles.css?v=20261215h">
   <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
@@ -175,12 +175,13 @@
           <p class="eyebrow" data-i18n="map.eyebrow">Πού βρίσκονται</p>
           <h2><span data-i18n="map.title1">Ο χάρτης</span> <em data-i18n="map.title2">των καμερών</em></h2>
           <p class="muted" data-i18n="map.text">Κάθε σημείο στον χάρτη είναι μια κάμερα του δικτύου. Πάτησε πάνω του για να δεις πού βρίσκεται και πού κοιτάζει.</p>
+          <hr class="map-rule">
+          <p class="cammap__hint cammap__hint--top" id="mapHint" data-i18n="map.hint">Πάτησε μια κουκκίδα για να ανοίξεις την κάμερα.</p>
         </div>
         <div class="cammap-wrap reveal">
           <div class="cammap" id="camMap" role="region" aria-label="Χάρτης καμερών">
             <p class="cammap__msg" data-i18n="map.loading">Φόρτωση χάρτη…</p>
           </div>
-          <p class="cammap__hint" id="mapHint" data-i18n="map.hint">Πάτησε μια κουκκίδα για να ανοίξεις την κάμερα.</p>
           <h3 class="sub cammap__records" data-i18n="map.records">Ξεχωριστά σημεία του δικτύου</h3>
           <ul class="compass-list" id="dirList"></ul>
         </div>
