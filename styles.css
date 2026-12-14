@@ -1146,3 +1146,7 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .cammap:not(.cammap--labels) .stpin { padding: 2px; }
 .cammap:not(.cammap--labels) .stpin b { display: none; }
 .cammap:not(.cammap--labels) .stpin svg { width: 12px; height: 12px; }
+/* network weather stations: same dot as the cameras, in green; temperature only in the popup */
+.pin--st .pin__dot { background: #2fbf71; box-shadow: 0 0 0 4px rgba(47, 191, 113, .25), 0 2px 8px #000; }
+.mapwx__st { background: #2fbf71 !important; border: 2px solid #fff !important; }
+.mpop__temp { display: block; margin: -4px 0 8px; font: 800 1.6rem/1.1 var(--ui); color: #2fbf71; font-variant-numeric: tabular-nums; }

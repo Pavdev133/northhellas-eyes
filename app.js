@@ -1492,13 +1492,14 @@
         const temp = v && typeof v.temp === 'number' ? deg(v.temp, 1) : '–';
         const mk = Lf.marker(s.ll, {
           pane: 'stPane', title: L(s.name), riseOnHover: true,
-          icon: Lf.divIcon({ className: 'stpin', html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.6"/></svg><b>${temp}</b>`, iconSize: null, iconAnchor: [11, 11] })
+          icon: Lf.divIcon({ className: 'pin pin--st', html: '<i class="pin__dot"></i>', iconSize: [22, 22], iconAnchor: [11, 11], popupAnchor: [0, -10] })
         });
         mk.bindPopup(() => {
           const box = document.createElement('div');
           box.className = 'mpop mpop--st';
           const href = `https://app.weathercloud.net/d${s.code}`;
           box.innerHTML = `<span class="mpop__area">${t('map.st.own')}</span><strong class="mpop__name">${L(s.name)}</strong>`
+            + `<span class="mpop__temp">${temp}</span>`
             + `<a class="mpop__sticker" href="${href}" target="_blank" rel="noopener"><img src="https://app.weathercloud.net/device/sticker/${s.code}" alt="Weathercloud ${L(s.name)}" loading="lazy"></a>`
             + `<a class="mpop__open" href="${href}" target="_blank" rel="noopener">${t('map.st.more')} ↗</a>`;
           return box;
