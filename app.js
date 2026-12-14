@@ -1439,11 +1439,33 @@
     function paintSnow() {
       if (state.snow.layer) map.removeLayer(state.snow.layer);
       const g = Lf.layerGroup();
-      const half = grid ? grid.step / 2 : 0;
-      (grid ? grid.pts : []).forEach(([la, lo, depth, fall]) => {
-        const op = depth >= 50 ? .8 : depth >= 20 ? .65 : depth >= 5 ? .5 : .32;
-        Lf.rectangle([[la - half, lo - half], [la + half, lo + half]], { pane: 'snowPane', stroke: false, fillColor: fall > 0 && depth < 1 ? '#bfe3ff' : '#ffffff', fillOpacity: op, interactive: false }).addTo(g);
-      });
+      // One soft image for the whole snow field: each grid point is a radial gradient painted on a canvas.
+      // (A CSS blur on the map pane showed up as grey squares on some Android phones.)
+      const pts = grid ? grid.pts : [];
+      if (pts.length) {
+        const st = grid.step, PX = 24;
+        let la0 = 90, la1 = -90, lo0 = 180, lo1 = -180;
+        pts.forEach(([la, lo]) => { la0 = Math.min(la0, la); la1 = Math.max(la1, la); lo0 = Math.min(lo0, lo); lo1 = Math.max(lo1, lo); });
+        const pad = 2; // cells of margin so the glow can fade out
+        const cols = Math.round((lo1 - lo0) / st) + 1 + pad * 2, rows = Math.round((la1 - la0) / st) + 1 + pad * 2;
+        const cv = document.createElement('canvas');
+        cv.width = cols * PX; cv.height = rows * PX;
+        const cx = cv.getContext('2d');
+        pts.forEach(([la, lo, depth, fall]) => {
+          const op = depth >= 50 ? .8 : depth >= 20 ? .65 : depth >= 5 ? .5 : .32;
+          const x = ((lo - lo0) / st + pad + .5) * PX, y = ((la1 - la) / st + pad + .5) * PX, r = PX * 1.25;
+          const rgb = fall > 0 && depth < 1 ? '191,227,255' : '255,255,255';
+          const gr = cx.createRadialGradient(x, y, 0, x, y, r);
+          gr.addColorStop(0, `rgba(${rgb},${op})`);
+          gr.addColorStop(.55, `rgba(${rgb},${op * .7})`);
+          gr.addColorStop(1, `rgba(${rgb},0)`);
+          cx.fillStyle = gr;
+          cx.fillRect(x - r, y - r, r * 2, r * 2);
+        });
+        const south = la0 - (pad + .5) * st, north = la1 + (pad + .5) * st;
+        const west = lo0 - (pad + .5) * st, east = lo1 + (pad + .5) * st;
+        Lf.imageOverlay(cv.toDataURL('image/png'), [[south, west], [north, east]], { pane: 'snowPane', interactive: false }).addTo(g);
+      }
       let n = 0;
       CAMS.forEach((cam) => {
         const w = wx[cam.id];
@@ -1470,7 +1492,7 @@
         const temp = v && typeof v.temp === 'number' ? deg(v.temp, 1) : '–';
         const mk = Lf.marker(s.ll, {
           pane: 'stPane', title: L(s.name), riseOnHover: true,
-          icon: Lf.divIcon({ className: 'stpin', html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.6"/></svg><b>${temp}</b>`, iconSize: null, iconAnchor: [12, 14] })
+          icon: Lf.divIcon({ className: 'stpin', html: `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10 13.5V5a2 2 0 1 1 4 0v8.5a4 4 0 1 1-4 0z"/><circle cx="12" cy="17" r="1.6"/></svg><b>${temp}</b>`, iconSize: null, iconAnchor: [11, 11] })
         });
         mk.bindPopup(() => {
           const box = document.createElement('div');

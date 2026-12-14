@@ -506,12 +506,7 @@ a.cammap__msg { color: var(--glacier); }
   background: radial-gradient(circle at 50% 100%, rgba(255, 178, 74, .55), rgba(255, 178, 74, 0) 70%);
   clip-path: polygon(50% 100%, 12% 0, 88% 0);
 }
-.stpin { display: inline-flex !important; align-items: center; gap: 3px; width: auto !important; height: 28px !important; padding: 0 8px 0 5px; border-radius: 14px; white-space: nowrap;
-  background: rgba(7, 13, 26, .88); border: 1.5px solid var(--ember); color: #fff; font: 700 .78rem/1 var(--ui); font-variant-numeric: tabular-nums; box-shadow: 0 2px 8px #000; }
-.stpin .wxi { width: 16px; height: 16px; }
 .pin-label__t { margin-left: 4px; color: var(--dawn); font-variant-numeric: tabular-nums; }
-.stpin--off { border-color: #7b8394; color: #aab2c2; }
-.stpin--off .wxi { color: #7b8394; }
 .mpop__wx { display: flex; align-items: center; gap: 6px; margin-top: 6px; font-size: .85rem; color: #cdd6ec; }
 .mpop__wx .wxi { width: 18px; height: 18px; }
 .mpop__wx b { color: var(--snow); }
@@ -1127,7 +1122,7 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 @media (max-width: 420px) { .propose__two { grid-template-columns: 1fr; } }
 
 /* ── Map: snow + network weather stations ───────────────── */
-.leaflet-snow-pane { filter: blur(10px); pointer-events: none; }
+.leaflet-snow-pane { pointer-events: none; }
 .snowtag span { display: inline-block; white-space: nowrap; padding: 2px 7px; border-radius: 99px; background: rgba(255, 255, 255, .92); color: #0b2340; font: 700 11px/1.3 var(--ui); box-shadow: 0 2px 8px rgba(0, 0, 0, .4); }
 .stpin { display: inline-flex !important; align-items: center; gap: 2px; padding: 2px 7px 2px 3px; border-radius: 99px; background: #fff6e6; color: #3a1f00; border: 2px solid var(--dawn); box-shadow: 0 2px 10px rgba(0, 0, 0, .5); font: 700 11px/1 var(--ui); white-space: nowrap; }
 .stpin svg { width: 16px; height: 16px; fill: none; stroke: #e0601f; stroke-width: 2; }
@@ -1146,3 +1141,8 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .mapwx { display: grid; grid-template-columns: 1fr 1fr; gap: 3px; padding: 3px; }
 .mapwx button { padding: 5px 8px 5px 6px; gap: 5px; font-size: 11px; }
 .mapwx button small { font-size: 10px; padding-left: 4px; }
+/* zoomed out, the stations near Katerini sit on top of each other: show a small thermometer dot only */
+.stpin { width: auto !important; height: auto !important; }
+.cammap:not(.cammap--labels) .stpin { padding: 2px; }
+.cammap:not(.cammap--labels) .stpin b { display: none; }
+.cammap:not(.cammap--labels) .stpin svg { width: 12px; height: 12px; }
