@@ -1011,7 +1011,7 @@
     const maps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.maps || `${h.name} ${cam.name.el.split(' – ')[0]}`)}`;
     box.innerHTML = `
       <div class="hostcard__top">
-        <span class="hostcard__logo" data-i="${esc(initials)}">${c.logo ? `<img src="${esc(c.logo)}" alt="" loading="lazy" onerror="this.remove()">` : ''}</span>
+        <span class="hostcard__logo" data-i="${esc(initials)}">${c.logo ? `<img data-src="${esc(c.logo)}" alt="" onerror="this.remove()">` : ''}</span>
         <div class="hostcard__txt">
           <small>${t('hc.label')}</small>
           <b>${esc(h.name)}</b>
@@ -1023,6 +1023,9 @@
         ${btn('dir', maps, true)}
         ${h.url ? btn('site', h.url, true) : ''}
       </div>`;
+    // the logo comes from the host's own site: fetch it only after the stream has had its head start
+    const img = box.querySelector('img[data-src]');
+    if (img) setTimeout(() => { if (img.isConnected) img.src = img.dataset.src; }, 2500);
   }
 
   function stopMedia() {
