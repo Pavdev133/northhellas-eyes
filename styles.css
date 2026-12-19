@@ -727,7 +727,7 @@ a.cammap__msg { color: var(--glacier); }
 .viewer__meta .host { color: var(--dawn); }
 .viewer__meta .host--text { background: none; border-color: transparent; padding-inline: 0; }
 .viewer__meta .primary { background: linear-gradient(135deg, var(--dawn), var(--ember)); color: #1e0f00; border: 0; font-weight: 600; }
-.hostcard { margin: 0 0 18px; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(255, 178, 74, .10), rgba(255, 255, 255, .03) 60%); border: 1px solid rgba(255, 178, 74, .28); animation: fadeUp .6s var(--ease) both; }
+.hostcard { margin: 16px 0 4px; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(255, 178, 74, .10), rgba(255, 255, 255, .03) 60%); border: 1px solid rgba(255, 178, 74, .28); animation: fadeUp .6s var(--ease) both; }
 .hostcard[hidden] { display: none; }
 .hostcard__top { display: flex; align-items: center; gap: 12px; }
 .hostcard__logo { position: relative; flex: none; width: 58px; height: 58px; border-radius: 14px; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
