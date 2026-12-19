@@ -256,6 +256,16 @@ window.NHE_CAMS = [
     about: {
       el: 'Το Λιτόχωρο είναι πόλη της Πιερίας με 6.664 κατοίκους (απογραφή 2021). Βρίσκεται στις ανατολικές απολήξεις του Ολύμπου, 23 χλμ. από την Κατερίνη και 92 χλμ. από τη Θεσσαλονίκη. Η πλατεία είναι η καρδιά της πόλης και η αφετηρία για τον Όλυμπο και το φαράγγι του Ενιπέα.',
       en: 'Litochoro is a town in Pieria with 6,664 residents (2021 census), on the eastern foothills of Olympus, 23 km from Katerini and 92 km from Thessaloniki. Its square is the heart of the town and the starting point for Olympus and the Enipeas gorge.'
+    },
+    host: {
+      name: 'Olympus View Apartments', url: 'https://www.olympusview.gr/',
+      // host card (demo): logo, one line, Phone / Directions / Site buttons
+      card: {
+        logo: 'https://www.olympusview.gr/wp-content/uploads/2022/04/logo_new2-1-1.png',
+        desc: { el: 'Οικογενειακά δωμάτια με σάουνα και spa, με θέα τον Όλυμπο', en: 'Family-run rooms with sauna and spa, looking at Mount Olympus' },
+        tel: '+302352083300',
+        maps: 'Olympus View Apartments Litochoro'
+      }
     }
   },
   {
