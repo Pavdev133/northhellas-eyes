@@ -727,6 +727,22 @@ a.cammap__msg { color: var(--glacier); }
 .viewer__meta .host { color: var(--dawn); }
 .viewer__meta .host--text { background: none; border-color: transparent; padding-inline: 0; }
 .viewer__meta .primary { background: linear-gradient(135deg, var(--dawn), var(--ember)); color: #1e0f00; border: 0; font-weight: 600; }
+.hostcard { margin: 0 0 18px; padding: 14px; border-radius: 16px; background: linear-gradient(160deg, rgba(255, 178, 74, .10), rgba(255, 255, 255, .03) 60%); border: 1px solid rgba(255, 178, 74, .28); animation: fadeUp .6s var(--ease) both; }
+.hostcard[hidden] { display: none; }
+.hostcard__top { display: flex; align-items: center; gap: 12px; }
+.hostcard__logo { position: relative; flex: none; width: 58px; height: 58px; border-radius: 14px; background: #fff; display: grid; place-items: center; overflow: hidden; box-shadow: 0 4px 14px rgba(0, 0, 0, .35); }
+.hostcard__logo::before { content: attr(data-i); font: 800 1.2rem var(--ui); color: #1e0f00; }
+.hostcard__logo img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; padding: 5px; background: #fff; }
+.hostcard__txt { min-width: 0; }
+.hostcard__txt small { display: block; font: 700 .66rem var(--ui); letter-spacing: .16em; text-transform: uppercase; color: var(--dawn); }
+.hostcard__txt b { display: block; font: 700 1.05rem/1.25 var(--ui); color: var(--snow); margin-top: 2px; }
+.viewer__info .hostcard__txt p { font-size: .84rem; line-height: 1.4; margin-top: 3px; color: #cdd6ec; }
+.hostcard__btns { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 12px; }
+.hostcard__btn { display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 9px 4px; border-radius: 12px; background: rgba(255, 255, 255, .06); border: 1px solid var(--line); color: var(--snow); text-decoration: none; font: 600 .76rem var(--ui); text-align: center; line-height: 1.15; transition: border-color .3s, transform .2s; }
+.hostcard__btn:hover { border-color: rgba(255, 178, 74, .55); }
+.hostcard__btn:active { transform: scale(.97); }
+.hostcard__btn svg { width: 20px; height: 20px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.hostcard__btn--main { background: linear-gradient(135deg, var(--dawn), var(--ember)); color: #1e0f00; border: 0; }
 .stage-msg { display: grid; place-items: center; text-align: center; padding: 24px; color: var(--mist); background: radial-gradient(circle at center, #16223d, #000 70%) !important; }
 .stage-msg--overlay { background: rgba(4, 8, 18, .55) !important; text-shadow: 0 1px 6px #000; }
 .stage-msg div { max-width: 420px; }
