@@ -30,7 +30,8 @@ window.NHE_CAMS = [
       el: 'Οι Ψαράδες είναι ορεινός παραδοσιακός οικισμός στο βορειοδυτικό άκρο του νομού Φλώρινας, στη νότια όχθη της Μεγάλης Πρέσπας, 59 χλμ. βορειοδυτικά της Φλώρινας. Μέχρι το 1928 ονομαζόταν Νίβιτσι. Τους χειμερινούς μήνες κατοικείται από 60 άτομα και το καλοκαίρι από 100. Κύρια πηγή εισοδήματος είναι η αλιεία, η κτηνοτροφία (με τη σπάνια βραχυκερατική φυλή αγελάδων) και ο τουρισμός. Είναι το μοναδικό ελληνικό χωριό στις όχθες της Μεγάλης Πρέσπας.',
       en: 'Psarades is a traditional mountain settlement at the north-western tip of Florina prefecture, on the southern shore of Lake Megali Prespa, 59 km north-west of Florina. Until 1928 it was called Nivitsi. About 60 people live here in winter and 100 in summer, making a living from fishing, livestock (including the rare short-horned cattle breed) and tourism. It is the only Greek village on the shores of Megali Prespa.'
     },
-    host: { name: 'Casa di Cardellino', url: 'https://www.facebook.com/CasadiCardellino/' },
+    host: { name: 'Casa di Cardellino', url: 'https://www.facebook.com/CasadiCardellino/',
+      card: { desc: { el: 'Παραδοσιακό σπίτι για διαμονή στους Ψαράδες, δίπλα στη Μεγάλη Πρέσπα', en: 'Traditional house to stay in Psarades, by Great Prespa lake' }, maps: 'Casa di Cardellino Ψαράδες Πρέσπες', btn: 'fb' } },
     blog: 'https://northellaseyes.blogspot.com/2023/05/psarades-prespes-florina-camera.html'
   },
   {
@@ -46,7 +47,8 @@ window.NHE_CAMS = [
       el: 'Η Καστοριά, χτισμένη σε χερσόνησο της λίμνης Ορεστιάδας, είναι γνωστή για τα βυζαντινά της εκκλησάκια, τα αρχοντικά της και τη γουνοποιία. Η λίμνη φιλοξενεί πλήθος πουλιών και παγώνει τους πιο κρύους χειμώνες.',
       en: 'Kastoria, built on a peninsula in Lake Orestiada, is known for its Byzantine chapels, its old mansions and its fur trade. The lake is home to many birds and freezes over in the coldest winters.'
     },
-    host: { name: 'Hotel Kastoria', url: 'https://hotel-kastoria.gr/index.php/el/' },
+    host: { name: 'Hotel Kastoria', url: 'https://hotel-kastoria.gr/index.php/el/',
+      card: { logo: 'https://hotel-kastoria.gr/images/site/logo.png', desc: { el: 'Σύγχρονο ξενοδοχείο 37 δωματίων με θέα τη λίμνη της Καστοριάς', en: 'Modern 37-room hotel looking at Lake Kastoria' }, tel: '+302467029453', maps: 'Hotel Kastoria, Λεωφ. Νίκης 122, Καστοριά' } },
     blog: 'https://northellaseyes.blogspot.com/2023/02/kastoria-kamera.html'
   },
   {
@@ -62,7 +64,8 @@ window.NHE_CAMS = [
       el: 'Η λίμνη Ορεστιάδα περιβάλλει την Καστοριά από τρεις πλευρές. Είναι προστατευόμενη περιοχή Natura 2000, φιλοξενεί πελεκάνους, κύκνους και πολλά άλλα πουλιά και τους πιο κρύους χειμώνες παγώνει.',
       en: 'Lake Orestiada surrounds Kastoria on three sides. It is a protected Natura 2000 area, home to pelicans, swans and many other birds, and it freezes over in the coldest winters.'
     },
-    host: { name: 'Hotel Kastoria', url: 'https://hotel-kastoria.gr/index.php/el/' }
+    host: { name: 'Hotel Kastoria', url: 'https://hotel-kastoria.gr/index.php/el/',
+      card: { logo: 'https://hotel-kastoria.gr/images/site/logo.png', desc: { el: 'Σύγχρονο ξενοδοχείο 37 δωματίων με θέα τη λίμνη της Καστοριάς', en: 'Modern 37-room hotel looking at Lake Kastoria' }, tel: '+302467029453', maps: 'Hotel Kastoria, Λεωφ. Νίκης 122, Καστοριά' } }
   },
   {
     id: 'nestorio', fc: '1LzK', region: 'west', ll: [40.4094424, 21.0633327], hls: 'https://mediawp.alphastream.eu/nestorio/nestorio/playlist.m3u8',
@@ -77,7 +80,8 @@ window.NHE_CAMS = [
       el: 'Το Νεστόριο είναι χωριό της Περιφερειακής Ενότητας Καστοριάς, 25 χλμ. νοτιοδυτικά της Καστοριάς. Χωρίζεται σε Άνω και Κάτω Νεστόριο. Το Κάτω Νεστόριο φτάνει μέχρι τον Αλιάκμονα και βρίσκεται σε πλαγιά του Γράμμου, σε υψόμετρο 890 μέτρων. Κάθε καλοκαίρι φιλοξενεί το γνωστό River Party.',
       en: 'Nestorio is a village in the Kastoria regional unit, 25 km south-west of Kastoria. It is split into Ano and Kato Nestorio. Kato Nestorio reaches down to the Aliakmonas, on a slope of Mount Grammos at 890 m. Every summer it hosts the well-known River Party.'
     },
-    host: { name: 'Ξενώνας Σείριος', url: 'https://seiriosnestorio.gr/' },
+    host: { name: 'Ξενώνας Σείριος', url: 'https://seiriosnestorio.gr/',
+      card: { logo: 'https://seiriosnestorio.gr/wp-content/uploads/2024/09/cropped-seirios-nestorio-logo-289x107.jpg', desc: { el: 'Παραδοσιακός ξενώνας με δωμάτια και σουίτες στο Νεστόριο', en: 'Traditional guesthouse with rooms and suites in Nestorio' }, tel: '+302467031617', maps: 'Ξενώνας Σείριος Νεστόριο' } },
     blog: 'https://northellaseyes.blogspot.com/2025/03/blog-post.html'
   },
   {
@@ -93,7 +97,8 @@ window.NHE_CAMS = [
       el: 'Η Φλώρινα, η πόλη του Σακουλέβα, είναι χτισμένη στις όχθες του ποταμού και στους πρόποδες του Βαρνούντα. Είναι από τις πιο κρύες πόλεις της Ελλάδας και ο χειμώνας της, με τα χιόνια και τις φωτιές των Χριστουγέννων, είναι ξακουστός.',
       en: 'Florina sits on the banks of the Sakoulevas river at the foot of Mount Varnountas. It is one of the coldest towns in Greece, famous for its snowy winters and its Christmas Eve bonfires.'
     },
-    host: { name: 'Phaidon Hotel', url: 'https://phaidonhotel.gr/' },
+    host: { name: 'Phaidon Hotel', url: 'https://phaidonhotel.gr/',
+      card: { desc: { el: 'Ξενοδοχείο και spa στο κέντρο της Φλώρινας', en: 'Hotel and spa in the centre of Florina' }, tel: '+302385044800', maps: 'Phaidon Hotel, Βίγλας 1, Φλώρινα' } },
     blog: 'https://northellaseyes.blogspot.com/2023/04/florina-camera.html'
   },
   {
@@ -141,7 +146,8 @@ window.NHE_CAMS = [
       el: 'Η Νεράιδα είναι παραλίμνιος οικισμός του Δήμου Σερβίων–Βελβεντού στην Κοζάνη. Βρίσκεται στο κέντρο της λίμνης Πολυφύτου, ψηλά στον λόφο της Νεράιδας, και στα όριά του περνά η γέφυρα Σερβίων–Νεράιδας της εθνικής οδού Λάρισας–Κοζάνης. Απέχει 6 χλμ. από τα Σέρβια.',
       en: 'Neraida is a lakeside settlement in the Servia–Velvento municipality of Kozani. It sits high on Neraida hill in the middle of Lake Polyfytos, right by the Servia–Neraida bridge on the Larissa–Kozani road, 6 km from Servia.'
     },
-    host: { name: 'River Cafe Bar', url: 'https://share.google/M6khIDlo1vt6vAd1W' },
+    host: { name: 'River Cafe Bar', url: 'https://share.google/M6khIDlo1vt6vAd1W',
+      card: { desc: { el: 'Καφέ-μπαρ στη Νεράιδα, πάνω στη λίμνη Πολυφύτου', en: 'Café-bar in Neraida, on Lake Polyfytos' }, maps: 'River Cafe Bar Νεράιδα Κοζάνης', btn: 'google' } },
     blog: 'https://northellaseyes.blogspot.com/2022/07/neraida-kozani-camera.html'
   },
 
@@ -176,7 +182,8 @@ window.NHE_CAMS = [
       el: 'Ο Παλαιός Παντελεήμονας απέχει 43 χλμ. από την Κατερίνη και μόλις 6 χλμ. από το χωριό και την παραλία του Νέου Παντελεήμονα. Η θέα του Θερμαϊκού από εδώ είναι μοναδική. Το μονοπάτι προς το χωριό περνά μέσα από δάσος με καστανιές, βελανιδιές και κουμαριές του κάτω Ολύμπου. Το καλοκαίρι μπορείτε να παρακολουθήσετε τις εκδηλώσεις του Φεστιβάλ Ολύμπου στο Κάστρο του Πλαταμώνα.',
       en: 'Old Panteleimonas is 43 km from Katerini and just 6 km from the village and beach of Neos Panteleimonas. The view over the Thermaic Gulf is unique. The path to the village runs through lower-Olympus forest of chestnut, oak and strawberry trees. In summer the Olympus Festival holds events at Platamonas Castle.'
     },
-    host: { name: 'Chalet Castello', url: 'https://www.chaletcastello.gr/' },
+    host: { name: 'Chalet Castello', url: 'https://www.chaletcastello.gr/',
+      card: { logo: 'https://www.chaletcastello.gr/wp-content/uploads/2017/01/logo.png', desc: { el: 'Ξενώνας 9 δωματίων με τζάκι στον Νέο Παντελεήμονα, κάτω από τον Όλυμπο', en: '9-room guesthouse with fireplaces in Neos Panteleimonas, below Olympus' }, tel: '+302352041822', maps: 'Chalet Castello Νέος Παντελεήμονας' } },
     blog: 'https://northellaseyes.blogspot.com/2022/06/neos-panteleimonas-camera.html'
   },
   {
@@ -192,7 +199,8 @@ window.NHE_CAMS = [
       el: 'Ο Παλαιός Παντελεήμονας απέχει 43 χλμ. από την Κατερίνη και μόλις 6 χλμ. από το χωριό και την παραλία του Νέου Παντελεήμονα. Η θέα του Θερμαϊκού από εδώ είναι μοναδική. Το μονοπάτι προς το χωριό περνά μέσα από δάσος με καστανιές, βελανιδιές και κουμαριές του κάτω Ολύμπου. Το καλοκαίρι μπορείτε να παρακολουθήσετε τις εκδηλώσεις του Φεστιβάλ Ολύμπου στο Κάστρο του Πλαταμώνα.',
       en: 'Old Panteleimonas is 43 km from Katerini and just 6 km from the village and beach of Neos Panteleimonas. The view over the Thermaic Gulf is unique. The path to the village runs through lower-Olympus forest of chestnut, oak and strawberry trees. In summer the Olympus Festival holds events at Platamonas Castle.'
     },
-    host: { name: 'Chalet Castello', url: 'https://www.chaletcastello.gr/' },
+    host: { name: 'Chalet Castello', url: 'https://www.chaletcastello.gr/',
+      card: { logo: 'https://www.chaletcastello.gr/wp-content/uploads/2017/01/logo.png', desc: { el: 'Ξενώνας 9 δωματίων με τζάκι στον Νέο Παντελεήμονα, κάτω από τον Όλυμπο', en: '9-room guesthouse with fireplaces in Neos Panteleimonas, below Olympus' }, tel: '+302352041822', maps: 'Chalet Castello Νέος Παντελεήμονας' } },
     blog: 'https://northellaseyes.blogspot.com/2022/06/neos-panteleimonas-camera.html'
   },
   {
@@ -263,7 +271,8 @@ window.NHE_CAMS = [
       el: 'Ο Ναυτικός Όμιλος Κατερίνης, σχεδόν έξι δεκαετίες μετά την ίδρυσή του, παραμένει το μοναδικό ενεργό ναυταθλητικό σωματείο της Πιερίας, ενός νομού με ακτές πάνω από 70 χλμ., από τους Νέους Πόρους ως τη Μεθώνη και το Δέλτα του Αλιάκμονα. Από τις τάξεις του αναδείχθηκαν κορυφαίοι αθλητές ιστιοπλοΐας και κωπηλασίας: η Κατερίνα Νικολαΐδου (4η στο Ρίο 2016, δύο φορές πρωταθλήτρια Ευρώπης), ο Ολυμπιονίκης Κώστας Καρυώτης, ο Θωμάς Καραμήτρος και ο Νίκος Κακούρης. Ο Όμιλος οργανώνει καθαρισμούς ακτών, σεμινάρια θαλάσσιας έρευνας και διάσωσης και συμμετέχει στο πρόγραμμα «Δρόμος του Δελφινιού» με το Λιμεναρχείο Κατερίνης.',
       en: 'Almost sixty years after it was founded, the Katerini Nautical Club is still the only active water-sports club in Pieria, whose coast runs for more than 70 km from Neoi Poroi to Methoni and the Aliakmonas delta. It has produced some of Greece’s best sailors and rowers: Katerina Nikolaidou (4th at Rio 2016, twice European champion), Olympic medallist Kostas Karyotis, Thomas Karamitros and Nikos Kakouris. The club runs beach clean-ups and sea search-and-rescue seminars, and takes part in the “Dolphin’s Path” programme with the Katerini Port Authority.'
     },
-    host: { name: 'ΝΟΚΑΤ', url: 'http://nokat.gr/' },
+    host: { name: 'ΝΟΚΑΤ', url: 'http://nokat.gr/',
+      card: { logo: 'https://nokat.gr/images/logo.png', desc: { el: 'Ναυτικός Όμιλος Κατερίνης: κωπηλασία και ιστιοπλοΐα από το 1959', en: 'Katerini Nautical Club: rowing and sailing since 1959' }, tel: '+302351061408', maps: 'Ναυτικός Όμιλος Κατερίνης, Παραλία Κατερίνης', btn: 'web' } },
     blog: 'https://northellaseyes.blogspot.com/2022/06/naftikos-omilos-katerini-camera.html'
   },
   {
@@ -279,7 +288,8 @@ window.NHE_CAMS = [
       el: 'Οι Νέοι Πόροι είναι παραθαλάσσιο χωριό της Πιερίας με 733 κατοίκους (απογραφή 2011). Η κύρια ασχολία είναι ο τουρισμός. Είναι χτισμένοι με πολεοδομικό σχέδιο, με μεγάλους δρόμους και πλατείες, 43 χλμ. από την Κατερίνη. Η ακτή τους είναι η νοτιότερη της Πιερίας, δίπλα στον παραδοσιακό οικισμό των Παλαιών Πόρων και στον υδροβιότοπο του βόρειου Δέλτα του Πηνειού.',
       en: 'Neoi Poroi is a seaside village in Pieria with 733 residents (2011 census) that lives mainly from tourism. It is laid out on a town plan with wide streets and squares, 43 km from Katerini. Its beach is the southernmost in Pieria, next to the traditional village of Palaioi Poroi and the wetlands of the northern Pineios delta.'
     },
-    host: { name: 'Πάνω Απ’ Όλα', url: 'https://www.facebook.com/PanoApola/' },
+    host: { name: 'Πάνω Απ’ Όλα', url: 'https://www.facebook.com/PanoApola/',
+      card: { desc: { el: 'Καφέ στους Νέους Πόρους, με θέα τη θάλασσα και τον Όλυμπο', en: 'Café in Neoi Poroi, looking at the sea and Olympus' }, maps: 'Πάνω Απ\' Όλα Νέοι Πόροι', btn: 'fb' } },
     blog: 'https://northellaseyes.blogspot.com/2023/06/neoi-poroi-pieria-camera.html'
   },
   {
@@ -295,7 +305,8 @@ window.NHE_CAMS = [
       el: 'Ο Μακρύγιαλος είναι μεγάλος οικισμός στις βόρειες ακτές της Πιερίας, έδρα του Δήμου Μεθώνης, με 1.851 κατοίκους (απογραφή 2001). Είναι τουριστικό και αλιευτικό κέντρο, με κατοίκους Πόντιους, Καταφυγιώτες και Βλάχους που ασχολούνται με ελιές, σιτηρά, μύδια και αλιεία. Το 1993 ανακαλύφθηκε εδώ νεολιθικός οικισμός. Απέχει 21 χλμ. από την Κατερίνη και περιλαμβάνει και την Αρχαία Πύδνα!',
       en: 'Makrygialos is a large settlement on the north coast of Pieria and seat of the Methoni municipality, with 1,851 residents (2001). It is a tourist and fishing centre whose Pontic, Katafygiot and Vlach families grow olives and grain and farm mussels. A Neolithic settlement was found here in 1993. It is 21 km from Katerini and includes ancient Pydna.'
     },
-    host: { name: 'Cafe Bar DALI', url: 'https://www.facebook.com/cafebarDALI.club' },
+    host: { name: 'Cafe Bar DALI', url: 'https://www.facebook.com/cafebarDALI.club',
+      card: { desc: { el: 'Καφέ-μπαρ στον Μακρύγιαλο Πιερίας', en: 'Café-bar in Makrygialos, Pieria' }, maps: 'Cafe Bar DALI Μακρύγιαλος', btn: 'fb' } },
     blog: 'https://northellaseyes.blogspot.com/2022/07/makrigialos-pieria-camera.html'
   },
   {
@@ -342,7 +353,8 @@ window.NHE_CAMS = [
       el: 'Ο Ν.Ο.Θ. ιδρύθηκε το 1931 με αρχικό σκοπό την κωπηλασία. Στα τέλη της δεκαετίας του ’40 έγινε πολυαθλητικός όμιλος και συμμετείχε με πληρώματά του στους Ολυμπιακούς Αγώνες του Λονδίνου το 1948 και του Ελσίνκι το 1952. Μέχρι σήμερα έχει κατακτήσει πολλές φορές τον τίτλο του Πολυνίκη Ομίλου, στελεχώνει συνεχώς την Εθνική Ομάδα και έχει παγκόσμιες διακρίσεις.',
       en: 'The Thessaloniki Nautical Club was founded in 1931 as a rowing club. By the late 1940s it had become a multi-sport club, sending crews to the London 1948 and Helsinki 1952 Olympics. It has since won the overall club title many times, keeps supplying the national team and has world-level results.'
     },
-    host: { name: 'ΝΟΘ', url: 'http://ncth.gr/' },
+    host: { name: 'ΝΟΘ', url: 'http://ncth.gr/',
+      card: { logo: 'https://ncth.gr/wp-content/uploads/2026/09/logo_ncth_512x512_transparent.webp', desc: { el: 'Ναυτικός Όμιλος Θεσσαλονίκης: ιστιοπλοΐα και κωπηλασία από το 1931', en: 'Nautical Club of Thessaloniki: sailing and rowing since 1931' }, tel: '+302310414521', maps: 'Ναυτικός Όμιλος Θεσσαλονίκης, Θεμ. Σοφούλη 112, Καλαμαριά', btn: 'web' } },
     blog: 'https://northellaseyes.blogspot.com/2022/09/thessaloniki-camera-nof.html'
   },
   {
@@ -358,7 +370,8 @@ window.NHE_CAMS = [
       el: 'Η Κερκίνη δημιουργήθηκε το 1932, όταν χτίστηκε το φράγμα στον Στρυμόνα στην περιοχή του Λιθότοπου, και χρησιμοποιήθηκε για την άρδευση της πεδιάδας των Σερρών. Θαυμασμό προκαλούν τα παραποτάμια δάση, τα νούφαρα, οι βουβάλια και η ποικιλία ψαριών και πουλιών στον υδροβιότοπο.',
       en: 'Lake Kerkini was created in 1932 when a dam was built on the Strymonas river at Lithotopos, to irrigate the Serres plain. Its riverside forests, water lilies, water buffalo and wealth of fish and birds make it one of Greece’s great wetlands.'
     },
-    host: { name: 'Hotel Erodios', url: 'https://hotel-erodios.gr/' },
+    host: { name: 'Hotel Erodios', url: 'https://hotel-erodios.gr/',
+      card: { desc: { el: 'Ξενοδοχείο στον Λιθότοπο, δίπλα στη λίμνη Κερκίνη', en: 'Hotel in Lithotopos, next to Lake Kerkini' }, tel: '+302325028070', maps: 'Hotel Erodios Λιθότοπος Σερρών' } },
     blog: 'https://northellaseyes.blogspot.com/2022/07/kerkini-camera.html'
   },
   {
@@ -390,7 +403,8 @@ window.NHE_CAMS = [
       el: 'Η Άφυτος είναι παραθαλάσσιος οικισμός και έδρα ομώνυμης τοπικής κοινότητας στον Δήμο Κασσάνδρας της Χαλκιδικής. Σύμφωνα με την απογραφή του 2011 έχει 1.273 κατοίκους και έκταση 23,46 χμ². Είναι γνωστή για τα πέτρινα σπίτια και τον γραφικό πεζόδρομο πάνω από τη θάλασσα.',
       en: 'Afytos is a seaside village and community seat in the Kassandra municipality of Chalkidiki, with 1,273 residents (2011) over 23.46 km². It is known for its stone houses and its lane above the sea.'
     },
-    host: { name: 'On The Rocks', url: 'https://kassandra.discoverhalkidiki.com/cafe-snacks/on-the-rocks-cocktail-bar' },
+    host: { name: 'On The Rocks', url: 'https://kassandra.discoverhalkidiki.com/cafe-snacks/on-the-rocks-cocktail-bar',
+      card: { desc: { el: 'All-day καφέ και cocktail bar με θέα το ηλιοβασίλεμα, από το 1989', en: 'All-day café and cocktail bar with sunset views, since 1989' }, tel: '+306995338805', maps: 'On The Rocks Άφυτος Χαλκιδική', btn: 'web' } },
     blog: 'https://northellaseyes.blogspot.com/2023/12/afytos-halkidiki-camera.html'
   },
   {
@@ -422,7 +436,8 @@ window.NHE_CAMS = [
       el: 'Η Ουρανούπολη είναι παραθαλάσσιο χωριό της Χαλκιδικής και η κύρια πύλη εισόδου για το Άγιο Όρος. Βρίσκεται στη βορειοδυτική πλευρά της χερσονήσου του Άθω και είναι ο τελευταίος κατοικημένος οικισμός πριν από τον Άθω.',
       en: 'Ouranoupoli is a seaside village in Chalkidiki and the main gateway to Mount Athos. It sits on the north-west side of the Athos peninsula and is the last inhabited village before the monastic state.'
     },
-    host: { name: 'Ouranoupoli Sunset Hotel', url: 'https://www.ouranoupolisunsethotel.gr/' },
+    host: { name: 'Ouranoupoli Sunset Hotel', url: 'https://www.ouranoupolisunsethotel.gr/',
+      card: { logo: 'https://www.ouranoupolisunsethotel.gr/logo/logo.png', desc: { el: 'Ξενοδοχείο με δωμάτια με θέα θάλασσα, κοντά στην παραλία', en: 'Hotel with sea-view rooms near the beach' }, tel: '+302377071372', maps: 'Ouranoupoli Sunset Hotel' } },
     blog: 'https://northellaseyes.blogspot.com/2024/04/ouranoupoli-chalkidiki-camera.html'
   },
   {
@@ -438,7 +453,8 @@ window.NHE_CAMS = [
       el: 'Ο Άγιος Αθανάσιος είναι ορεινό χωριό της Πέλλας, πολύ κοντά στα σύνορα με τη Βόρεια Μακεδονία. Είναι χτισμένος σε υψόμετρο 1.200 μέτρων στις πλαγιές του Καϊμάκτσαλαν και έχει χαρακτηριστεί παραδοσιακός οικισμός από το 1992. Τον χειμώνα γεμίζει από επισκέπτες του χιονοδρομικού κέντρου.',
       en: 'Agios Athanasios is a mountain village in Pella, very close to the border with North Macedonia. It is built at 1,200 m on the slopes of Kaimaktsalan and has been a protected traditional settlement since 1992. In winter it fills with visitors to the ski resort.'
     },
-    host: { name: 'Αστέρας του Βορρά', url: 'https://share.google/4L7w9z1ZewCBjUA3R' },
+    host: { name: 'Αστέρας του Βορρά', url: 'https://share.google/4L7w9z1ZewCBjUA3R',
+      card: { desc: { el: 'Στο Παλιό Άγιο Αθανάσιο, στους πρόποδες του Καϊμάκτσαλαν', en: 'In Old Agios Athanasios, at the foot of Kaimaktsalan' }, maps: 'Αστέρας του Βορρά Άγιος Αθανάσιος Πέλλας', btn: 'google' } },
     blog: 'https://northellaseyes.blogspot.com/2024/05/palios-agios-athanasios-camera.html'
   },
 
@@ -456,7 +472,8 @@ window.NHE_CAMS = [
       el: 'Ο Φάρος της Αλεξανδρούπολης κατασκευάστηκε τον 19ο αιώνα από τη γαλλική Εταιρεία Φάρων και Φανών της Μεσογείου, με σύμβαση με την τότε οθωμανική κυβέρνηση. Χτίστηκε στο σημερινό λιμάνι για να διευκολύνει την ακτοπλοΐα και τους ναυτικούς που ταξίδευαν προς τον Ελλήσποντο. Σήμερα είναι το σύμβολο της πόλης.',
       en: 'The Alexandroupoli lighthouse was built in the 19th century by the French Mediterranean Lighthouse Company under a contract with the Ottoman government, to guide sailors heading for the Dardanelles. Today it is the symbol of the town.'
     },
-    host: { name: 'Lighthouse Apartments', url: 'https://www.booking.com/hotel/gr/red-lady-bug.el.html' },
+    host: { name: 'Lighthouse Apartments', url: 'https://www.booking.com/hotel/gr/red-lady-bug.el.html',
+      card: { desc: { el: 'Διαμερίσματα δίπλα στον φάρο της Αλεξανδρούπολης', en: 'Apartments next to the Alexandroupoli lighthouse' }, maps: 'Lighthouse Apartments Αλεξανδρούπολη', btn: 'book' } },
     blog: 'https://northellaseyes.blogspot.com/2023/06/alexandroupolis-thraki-live-camera.html'
   },
   {

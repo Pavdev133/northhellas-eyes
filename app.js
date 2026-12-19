@@ -114,7 +114,7 @@
       'v.failHint': 'Δοκίμασε το time-lapse ή άνοιξε την κάμερα στο meteolive.gr.',
       'v.noimg': 'Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.',
       'v.meteo': 'Ζωντανή ροή στο meteolive.gr', 'v.windy': 'Ιστορικό στο Windy', 'v.blog': 'Παλιά σελίδα',
-      'v.host': 'Φιλοξενία', 'hc.label': 'Φιλοξενία κάμερας', 'hc.tel': 'Τηλέφωνο', 'hc.dir': 'Οδηγίες', 'hc.site': 'Κράτηση / Site', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
+      'v.host': 'Φιλοξενία', 'hc.label': 'Φιλοξενία κάμερας', 'hc.tel': 'Τηλέφωνο', 'hc.dir': 'Οδηγίες', 'hc.site': 'Κράτηση / Site', 'hc.web': 'Site', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Κράτηση', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
       'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
       'f.dir': 'κατεύθυνση', 'f.alt': 'υψόμετρο', 'f.pop': 'κάτοικοι', 'f.region': 'περιοχή',
       'card.live': 'LIVE', 'card.snap': 'ΕΙΚΟΝΑ', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'ΖΩΝΤΑΝΑ',
@@ -236,7 +236,7 @@
       'v.failHint': 'Try the time-lapse, or open the camera on meteolive.gr.',
       'v.noimg': 'The image isn’t available right now.',
       'v.meteo': 'Live stream on meteolive.gr', 'v.windy': 'History on Windy', 'v.blog': 'Old page',
-      'v.host': 'Hosted by', 'hc.label': 'Camera hosted by', 'hc.tel': 'Call', 'hc.dir': 'Directions', 'hc.site': 'Book / Website', 'v.share': 'Link copied', 'v.retry': 'Retry',
+      'v.host': 'Hosted by', 'hc.label': 'Camera hosted by', 'hc.tel': 'Call', 'hc.dir': 'Directions', 'hc.site': 'Book / Website', 'hc.web': 'Website', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Book', 'v.share': 'Link copied', 'v.retry': 'Retry',
       'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
       'f.dir': 'direction', 'f.alt': 'altitude', 'f.pop': 'residents', 'f.region': 'region',
       'card.live': 'LIVE', 'card.snap': 'IMAGE', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'LIVE',
@@ -1007,7 +1007,7 @@
       dir: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
       site: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
     };
-    const btn = (k, href, ext) => `<a class="hostcard__btn${k === 'site' ? ' hostcard__btn--main' : ''}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon[k]}<span>${t('hc.' + k)}</span></a>`;
+    const btn = (k, href, ext) => `<a class="hostcard__btn${k === 'site' ? ' hostcard__btn--main' : ''}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon[k]}<span>${t('hc.' + (k === 'site' ? (c.btn || 'site') : k))}</span></a>`;
     const maps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.maps || `${h.name} ${cam.name.el.split(' – ')[0]}`)}`;
     box.innerHTML = `
       <div class="hostcard__top">
