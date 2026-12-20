@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Όλυμπος 3D · οι κάμερες πάνω στο βουνό | Northellas.eyes</title>
+  <meta name="description" content="Πέτα γύρω από τον Όλυμπο σε 3D και δες κάθε κάμερα του Northellas.eyes στη θέση της, με τη ζωντανή της εικόνα.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070d1a">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="stylesheet" href="/fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=1">
+</head>
+<body>
+  <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
+
+  <header class="top">
+    <a class="top__back" href="/" aria-label="Πίσω στο northellaseyes.gr">
+      <img src="/img/logo-128.webp" width="34" height="34" alt="">
+    </a>
+    <div class="top__title">
+      <h1>Όλυμπος <span>3D</span></h1>
+      <p id="hint">Σύρε για να γυρίσεις · δύο δάχτυλα για κλίση</p>
+    </div>
+    <button class="top__btn" id="tour" type="button" aria-pressed="false">
+      <span class="ico" aria-hidden="true">▶</span><span class="lbl">Ξενάγηση</span>
+    </button>
+  </header>
+
+  <aside class="card" id="card" hidden aria-live="polite">
+    <button class="card__close" id="cardClose" type="button" aria-label="Κλείσιμο">×</button>
+    <div class="card__pic">
+      <img id="cardImg" alt="">
+      <span class="card__badge">ΖΩΝΤΑΝΗ ΕΙΚΟΝΑ</span>
+    </div>
+    <div class="card__body">
+      <h2 id="cardName"></h2>
+      <p id="cardMeta"></p>
+      <div class="card__acts">
+        <a class="btn btn--live" id="cardLive" href="/">● Δες live</a>
+        <button class="btn" id="cardLook" type="button">Πού κοιτάει</button>
+      </div>
+    </div>
+  </aside>
+
+  <nav class="strip" id="strip" aria-label="Κάμερες γύρω από τον Όλυμπο"></nav>
+
+  <script src="/cams.js?v=demo3d"></script>
+  <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
+  <script src="/3d/olympus3d.js?v=1"></script>
+</body>
+</html>
