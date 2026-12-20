@@ -3,7 +3,7 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <title>Όλυμπος 3D · οι κάμερες πάνω στο βουνό | Northellas.eyes</title>
+  <title>Όλυμπος 3D · όλες οι κάμερες της Βόρειας Ελλάδας σε 3D | Northellas.eyes</title>
   <meta name="description" content="Πέτα γύρω από τον Όλυμπο σε 3D, δες κάθε κάμερα του Northellas.eyes ζωντανά πάνω στο βουνό και μπες μέσα της.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#070d1a">
@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
   <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
-  <link rel="stylesheet" href="/3d/olympus3d.css?v=5">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=6">
 </head>
 <body>
   <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
@@ -41,6 +41,11 @@
   <div class="chips">
     <button class="chipline chipline--btn" id="skyChip" type="button" aria-label="Ώρα και φως στον Όλυμπο"></button>
     <div class="chipline" id="summitChip" hidden></div>
+    <div class="tools">
+      <button class="tool" id="tRadar" type="button" aria-pressed="true">🌧 Ραντάρ <small></small></button>
+      <button class="tool" id="tBolt" type="button" aria-pressed="true">⚡ Κεραυνοί <small></small></button>
+      <button class="tool" id="tCompass" type="button" aria-pressed="false">🧭 Πυξίδα</button>
+    </div>
   </div>
 
   <div class="timep" id="timePanel" hidden>
@@ -87,11 +92,12 @@
     </div>
   </section>
 
-  <nav class="strip" id="strip" aria-label="Κάμερες γύρω από τον Όλυμπο"></nav>
+  <nav class="areas" id="areas" aria-label="Περιοχές"></nav>
+  <nav class="strip" id="strip" aria-label="Κάμερες της περιοχής"></nav>
 
   <script src="/cams.js?v=demo3d"></script>
   <script src="/sun.js?v=20261213a"></script>
   <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
-  <script src="/3d/olympus3d.js?v=5"></script>
+  <script src="/3d/olympus3d.js?v=6"></script>
 </body>
 </html>

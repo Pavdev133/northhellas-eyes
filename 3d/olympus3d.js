@@ -10,17 +10,30 @@
 (() => {
   'use strict';
 
-  const IDS = ['litochoro', 'litochoroplateia', 'fotina', 'panteleimonas', 'platamonas', 'neoiporoi',
-    'katerini', 'nokat', 'makrigialos', 'kastania', 'neraida'];
-  // Two cameras on the same roof get their windows nudged apart (pixels); the dot stays on the true spot.
-  const NUDGE = { litochoro: -52, litochoroplateia: 52, panteleimonas: -52, platamonas: 52, katerini: -40, nokat: 40 };
+  // Areas of the network. Olympus is the opening scene; the others are one tap away.
+  const AREAS = {
+    olympus: { name: 'Όλυμπος', ids: ['litochoro', 'litochoroplateia', 'fotina', 'panteleimonas', 'platamonas', 'neoiporoi',
+      'katerini', 'nokat', 'makrigialos', 'kastania', 'neraida'] },
+    west: { name: 'Δυτική Μακεδονία', ids: ['psarades', 'florina', 'agiosathanasios', 'xinonero', 'kastoria', 'kastorialake', 'nestorio', 'naousa'] },
+    thess: { name: 'Θεσσαλονίκη & Χαλκιδική', ids: ['noth', 'derveni', 'liti', 'kerkini', 'afytos', 'palaiochori', 'ouranoupoli'] },
+    thrace: { name: 'Θράκη', ids: ['alexfaros', 'alexport', 'soufli', 'dikaia'] },
+    all: { name: 'Όλη η Βόρεια Ελλάδα', ids: [] }
+  };
+  const ORDER = ['olympus', 'west', 'thess', 'thrace'];
+  AREAS.all.ids = ORDER.flatMap((k) => AREAS[k].ids);
+  // Cameras on the same roof (or close) get their windows nudged apart (pixels); the dot stays on the true spot.
+  const NUDGE = { litochoro: -52, litochoroplateia: 52, panteleimonas: -52, platamonas: 52, katerini: -40, nokat: 40,
+    kastoria: -48, kastorialake: 48, alexfaros: -52, alexport: 52, derveni: -44, liti: 44 };
   const MYTIKAS = [22.3586, 40.0858];
   const REFRESH_MS = 60000;
   const CONE_KM = 6, CONE_HALF = 22;
   const EXAG = 1.35;
 
+  const IDS = AREAS.all.ids;
   const CAMS = (window.NHE_CAMS || []).filter((c) => IDS.includes(c.id) && c.ll)
     .sort((a, b) => IDS.indexOf(a.id) - IDS.indexOf(b.id));
+  let area = 'olympus';
+  const areaCams = () => CAMS.filter((c) => AREAS[area].ids.includes(c.id));
   const camById = (id) => CAMS.find((c) => c.id === id);
   const $ = (s) => document.querySelector(s);
   const params = new URLSearchParams(location.search);
@@ -29,7 +42,7 @@
   const DIRS = ['Βόρεια', 'Βορειοανατολικά', 'Ανατολικά', 'Νοτιοανατολικά', 'Νότια', 'Νοτιοδυτικά', 'Δυτικά', 'Βορειοδυτικά'];
   const dirName = (d) => DIRS[Math.round((((d % 360) + 360) % 360) / 45) % 8];
   const fmt = (n) => Number(n).toLocaleString('el-GR');
-  $('#introCount').textContent = CAMS.length;
+  $('#introCount').textContent = CAMS.filter((c) => AREAS.olympus.ids.includes(c.id)).length;
 
   // ── Pictures (same sources and fallback as the main site) ──
   const windyImg = (id) => `https://images-webcams.windy.com/${String(id).slice(-2)}/${id}/current/full/${id}.jpg`;
@@ -72,13 +85,18 @@
   const esri = 'https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}';
   const dem = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const HOME = { center: [22.42, 40.12], zoom: small ? 9.9 : 10.7, pitch: 70, bearing: 250 };
+  AREAS.olympus.view = HOME;
+  AREAS.west.view = { center: [21.45, 40.62], zoom: small ? 8.1 : 8.8, pitch: 60, bearing: 300 };
+  AREAS.thess.view = { center: [23.3, 40.55], zoom: small ? 7.8 : 8.5, pitch: 55, bearing: 340 };
+  AREAS.thrace.view = { center: [26.08, 41.2], zoom: small ? 7.8 : 8.4, pitch: 50, bearing: 0 };
+  AREAS.all.view = { center: [23.5, 40.6], zoom: small ? 6.5 : 7.2, pitch: 42, bearing: 0 };
   const deepLink = camById(location.hash.slice(1));
   const withIntro = !reduced && !deepLink && params.get('intro') !== '0';
   const map = new maplibregl.Map({
     container: 'map',
     ...(withIntro ? { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 } : HOME),
-    maxPitch: 85, minZoom: 7, maxZoom: 16.5,
-    maxBounds: [[20.6, 39.0], [24.2, 41.3]],
+    maxPitch: 85, minZoom: 6, maxZoom: 16.5,
+    maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
     style: {
       version: 8,
@@ -121,7 +139,18 @@
     { t: 'place place--town', ll: [22.5025, 40.2719], h: 'Κατερίνη' },
     { t: 'place place--town', ll: [22.1880, 39.8940], h: 'Ελασσόνα' },
     { t: 'place', ll: [22.5800, 39.8870], h: 'Κοιλάδα των Τεμπών' },
-    { t: 'place place--sea', ll: [22.8200, 40.1900], h: 'ΘΕΡΜΑΪΚΟΣ ΚΟΛΠΟΣ' }
+    { t: 'place place--sea', ll: [22.8200, 40.1900], h: 'ΘΕΡΜΑΪΚΟΣ ΚΟΛΠΟΣ' },
+    { t: 'peak', ll: [21.8000, 40.9330], h: '<b>Καϊμακτσαλάν</b>2.524 μ' },
+    { t: 'peak', ll: [24.3264, 40.1572], h: '<b>Άθως</b>2.033 μ' },
+    { t: 'place place--sea', ll: [21.0600, 40.9000], h: 'ΜΕΓΑΛΗ ΠΡΕΣΠΑ' },
+    { t: 'place place--sea', ll: [23.1300, 41.2100], h: 'ΛΙΜΝΗ ΚΕΡΚΙΝΗ' },
+    { t: 'place place--sea', ll: [25.1000, 40.5500], h: 'ΘΡΑΚΙΚΟ ΠΕΛΑΓΟΣ' },
+    { t: 'place place--town', ll: [22.9444, 40.6401], h: 'Θεσσαλονίκη' },
+    { t: 'place place--town', ll: [22.2025, 40.5241], h: 'Βέροια' },
+    { t: 'place place--town', ll: [23.5480, 41.0855], h: 'Σέρρες' },
+    { t: 'place place--town', ll: [24.4019, 40.9396], h: 'Καβάλα' },
+    { t: 'place place--town', ll: [24.8800, 41.1349], h: 'Ξάνθη' },
+    { t: 'place place--town', ll: [25.4052, 41.1224], h: 'Κομοτηνή' }
   ].forEach((l) => {
     const el = document.createElement('div');
     el.className = l.t; el.innerHTML = l.h;
@@ -140,7 +169,7 @@
         <span class="cm__name">${cam.name.el.split(' – ')[0]}</span></button>`;
     const img = el.querySelector('img');
     setPic(img, cam); pics.push([img, cam]);
-    el.querySelector('.cm__win').addEventListener('click', (e) => { e.stopPropagation(); stopTour(); select(cam.id, true); });
+    el.addEventListener('click', (e) => { e.stopPropagation(); stopTour(); if (!AREAS[area].ids.includes(cam.id)) setArea(areaOf(cam.id), false); select(cam.id, true); });
     markers[cam.id] = { el, m: new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.35' }).setLngLat(lngLat(cam)).addTo(map) };
 
     const chip = document.createElement('button');
@@ -153,10 +182,34 @@
     chips[cam.id] = chip;
   });
   const sizeWindows = () => {
-    const s = map.getZoom() < (small ? 10.6 : 10);
-    Object.values(markers).forEach(({ el }) => el.classList.toggle('is-small', s));
+    const z = map.getZoom();
+    const s = z < (small ? 10.6 : 10), tiny = z < (small ? 7.3 : 7.1);
+    Object.values(markers).forEach(({ el }) => { el.classList.toggle('is-small', s); el.classList.toggle('is-tiny', tiny); });
   };
   map.on('zoom', sizeWindows); sizeWindows();
+
+  // ── Areas: a row of buttons flies between parts of the network; the strip shows that area's cameras ──
+  const areaOf = (id) => ORDER.find((k) => AREAS[k].ids.includes(id)) || 'olympus';
+  const areaBar = $('#areas');
+  Object.entries(AREAS).forEach(([k, a]) => {
+    const b = document.createElement('button');
+    b.type = 'button'; b.dataset.k = k; b.textContent = a.name;
+    b.addEventListener('click', () => { stopTour(); setArea(k, true); });
+    areaBar.append(b);
+  });
+  function setArea(k, fly) {
+    area = k;
+    areaBar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.k === k));
+    CAMS.forEach((c) => { chips[c.id].hidden = !AREAS[k].ids.includes(c.id); });
+    $('#strip').scrollTo({ left: 0 });
+    if (fly) {
+      $('#card').hidden = true; live.stop(); unselect(); stopOrbit();
+      map.flyTo({ ...AREAS[k].view, duration: reduced ? 0 : 4500, curve: 1.5, essential: true });
+      if (k === 'olympus') map.once('moveend', startOrbit);
+    }
+  }
+
+  setArea('olympus', false);
 
   // ── Live player: one stream at a time, shown in the chosen window or inside the camera view ──
   const HLSJS = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';
@@ -222,6 +275,7 @@
   function select(id, fly) {
     const cam = camById(id);
     if (!cam) return;
+    if (!AREAS[area].ids.includes(id)) setArea(areaOf(id), false);
     if (current !== id) unselect();
     current = id;
     markers[id].el.classList.add('is-on');
@@ -250,7 +304,6 @@
 
   // ── «Μπες στην κάμερα»: fly to the camera's own eye, then wipe from 3D into the real picture ──
   const real = $('#real');
-  const EYE_CAMS = CAMS.filter(hasDir);
   let saved = null, inReal = null, realTimer = 0;
   function enter(cam, { tour = false } = {}) {
     cam = cam || camById(current);
@@ -307,8 +360,10 @@
   }
   function hop(step) {
     stopTour();
-    const i = EYE_CAMS.findIndex((c) => c.id === inReal);
-    enter(EYE_CAMS[(i + step + EYE_CAMS.length) % EYE_CAMS.length]);
+    const eyes = areaCams().filter(hasDir);
+    const list = eyes.some((c) => c.id === inReal) ? eyes : CAMS.filter(hasDir);
+    const i = list.findIndex((c) => c.id === inReal);
+    enter(list[(i + step + list.length) % list.length]);
   }
   $('#cardEnter').addEventListener('click', () => enter());
   $('#realBack').addEventListener('click', leave);
@@ -516,6 +571,93 @@
   setInterval(loadWx, 10 * 60 * 1000);
   if (params.get('fx')) fx.set(params.get('fx'));
 
+  // ── Live weather layers draped on the terrain: rain radar (RainViewer) and lightning (EUMETSAT MTG) ──
+  const RADAR_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
+  const LI_WMS = 'https://view.eumetsat.int/geoserver/wms?service=WMS&request=GetMap&version=1.3.0&layers=mtg_fd:li_afa&styles=&format=image/png&transparent=true&crs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}';
+  const wxOn = { radar: true, bolt: true };
+  try { Object.assign(wxOn, JSON.parse(localStorage.getItem('nhe-3d-wx') || '{}')); } catch { /* defaults */ }
+  const hmA = (d) => d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
+  function wxButtons() {
+    $('#tRadar').classList.toggle('is-on', wxOn.radar);
+    $('#tBolt').classList.toggle('is-on', wxOn.bolt);
+    $('#tRadar').setAttribute('aria-pressed', wxOn.radar);
+    $('#tBolt').setAttribute('aria-pressed', wxOn.bolt);
+  }
+  function setLayer(id, url, opts) {
+    if (map.getLayer(id)) map.removeLayer(id);
+    if (map.getSource(id)) map.removeSource(id);
+    map.addSource(id, { type: 'raster', tiles: [url], tileSize: 256, maxzoom: opts.maxzoom, attribution: opts.attribution });
+    map.addLayer({ id, type: 'raster', source: id, paint: { 'raster-opacity': opts.opacity, 'raster-fade-duration': 300 } }, 'cones');
+  }
+  async function radar() {
+    if (!wxOn.radar) return;
+    try {
+      const d = await (await fetch(RADAR_JSON)).json();
+      const past = d.radar && d.radar.past, f = past && past[past.length - 1];
+      if (!f) return;
+      setLayer('radar', `${d.host}${f.path}/256/{z}/{x}/{y}/2/1_1.png`, { maxzoom: 7, opacity: 0.72,
+        attribution: 'Ραντάρ: <a href="https://www.rainviewer.com/">RainViewer</a>' });
+      $('#tRadar').querySelector('small').textContent = hmA(new Date(f.time * 1000));
+    } catch { $('#tRadar').querySelector('small').textContent = '✕'; }
+  }
+  function bolt() {
+    if (!wxOn.bolt) return;
+    const stamp = Math.floor(Date.now() / 300000);
+    setLayer('bolt', `${LI_WMS}&_t=${stamp}`, { maxzoom: 9, opacity: 0.95, attribution: 'Κεραυνοί: <a href="https://view.eumetsat.int/">EUMETSAT</a>' });
+    $('#tBolt').querySelector('small').textContent = 'live';
+  }
+  function toggleWx(k) {
+    wxOn[k] = !wxOn[k];
+    try { localStorage.setItem('nhe-3d-wx', JSON.stringify(wxOn)); } catch { /* private mode */ }
+    wxButtons();
+    if (wxOn[k]) (k === 'radar' ? radar() : bolt());
+    else { if (map.getLayer(k)) map.removeLayer(k); if (map.getSource(k)) map.removeSource(k); $(k === 'radar' ? '#tRadar' : '#tBolt').querySelector('small').textContent = ''; }
+  }
+  $('#tRadar').addEventListener('click', () => toggleWx('radar'));
+  $('#tBolt').addEventListener('click', () => toggleWx('bolt'));
+  wxButtons();
+  map.once('load', () => { radar(); bolt(); });
+  setInterval(() => { if (document.visibilityState === 'visible') { radar(); bolt(); } }, 5 * 60 * 1000);
+
+  // ── Compass mode: turn the phone and the mountains turn with you; tilt it up to look at the horizon ──
+  (() => {
+    const btn = $('#tCompass');
+    if (!('DeviceOrientationEvent' in window) || !('ontouchstart' in window)) { btn.remove(); return; }
+    let on = false, target = null, tilt = null, raf = 0;
+    const evName = 'ondeviceorientationabsolute' in window ? 'deviceorientationabsolute' : 'deviceorientation';
+    function onOri(e) {
+      let heading = null;
+      if (typeof e.webkitCompassHeading === 'number') heading = e.webkitCompassHeading; // iPhone
+      else if (e.absolute && typeof e.alpha === 'number') heading = 360 - e.alpha;      // Android
+      if (heading == null) return;
+      const so = (screen.orientation && screen.orientation.angle) || 0;
+      target = (heading + so + 360) % 360;
+      if (typeof e.beta === 'number') tilt = Math.max(0, Math.min(85, e.beta));
+    }
+    function loop() {
+      if (!on) return;
+      if (target != null) {
+        const b = map.getBearing();
+        const diff = ((target - b + 540) % 360) - 180;
+        const p = map.getPitch();
+        map.jumpTo({ bearing: b + diff * 0.15, pitch: tilt == null ? p : p + (tilt - p) * 0.1 });
+      }
+      raf = requestAnimationFrame(loop);
+    }
+    function stop() { on = false; cancelAnimationFrame(raf); removeEventListener(evName, onOri); btn.classList.remove('is-on'); btn.setAttribute('aria-pressed', 'false'); }
+    btn.addEventListener('click', async () => {
+      if (on) return stop();
+      try {
+        if (typeof DeviceOrientationEvent.requestPermission === 'function' && (await DeviceOrientationEvent.requestPermission()) !== 'granted') return;
+      } catch { return; }
+      stopOrbit(); stopTour();
+      on = true; btn.classList.add('is-on'); btn.setAttribute('aria-pressed', 'true');
+      addEventListener(evName, onOri);
+      loop();
+    });
+    map.getCanvas().addEventListener('touchstart', () => { if (on) stop(); }, { passive: true });
+  })();
+
   // ── Gentle orbit around Olympus until the visitor touches the map ──
   let orbiting = false, raf = 0;
   function orbit() {
@@ -532,9 +674,10 @@
   const tourBtn = $('#tour');
   function step() {
     if (!touring) return;
-    const cam = CAMS[tourI % CAMS.length];
+    const list = areaCams();
+    const cam = list[tourI % list.length];
     tourI++;
-    $('#realTour').textContent = `Ξενάγηση · ${((tourI - 1) % CAMS.length) + 1}/${CAMS.length}`;
+    $('#realTour').textContent = `Ξενάγηση · ${((tourI - 1) % list.length) + 1}/${list.length}`;
     if (hasDir(cam)) {
       enter(cam, { tour: true });
       map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 7500); });
@@ -546,7 +689,7 @@
     }
   }
   function startTour() {
-    stopOrbit(); touring = true; tourBtn.setAttribute('aria-pressed', 'true');
+    stopOrbit(); touring = true; tourI = 0; tourBtn.setAttribute('aria-pressed', 'true');
     tourBtn.querySelector('.ico').textContent = '❚❚'; tourBtn.querySelector('.lbl').textContent = 'Παύση';
     $('#realTour').hidden = false;
     step();

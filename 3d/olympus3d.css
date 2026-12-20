@@ -185,3 +185,31 @@ body.is-real #fx { z-index: 11; }
 
 .btn--icon { flex: 0 0 44px; padding: 0; font-size: 20px; }
 .real__bar .btn--icon { font-size: 26px; line-height: 1; }
+
+/* Weather layers + compass */
+.tools { display: flex; gap: 6px; flex-wrap: wrap; max-width: calc(100vw - 70px); }
+.tool { padding: 4px 9px; border-radius: 999px; border: 1px solid rgba(190,210,255,.18); background: rgba(7,13,26,.72); color: var(--mist); font-size: 11.5px; font-weight: 600; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.tool small { font-weight: 500; opacity: .8; }
+.tool small:empty { display: none; }
+.tool.is-on { color: #fff; border-color: rgba(78,171,232,.7); background: rgba(78,171,232,.28); }
+#tCompass.is-on { border-color: var(--dawn); background: rgba(255,178,74,.3); }
+
+/* Area switcher */
+.areas { position: fixed; z-index: 6; left: 0; right: 0; bottom: calc(108px + env(safe-area-inset-bottom)); display: flex; gap: 6px; padding: 0 10px; overflow-x: auto; scrollbar-width: none; }
+.areas::-webkit-scrollbar { display: none; }
+.areas button { flex: none; padding: 6px 12px; border-radius: 999px; border: 1px solid rgba(190,210,255,.22); background: rgba(7,13,26,.78); font-size: 12.5px; font-weight: 600; white-space: nowrap; backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); }
+.areas button.is-on { background: var(--dawn); border-color: var(--dawn); color: var(--ink); }
+.card, .timep { bottom: calc(150px + env(safe-area-inset-bottom)); }
+.maplibregl-ctrl-bottom-right { bottom: calc(146px + env(safe-area-inset-bottom)); }
+body.is-intro .areas, body.is-real .areas { opacity: 0; pointer-events: none; }
+.areas { transition: opacity .8s; }
+
+/* Far away: windows shrink to dots with a pulse, tap one to fly there */
+.cm.is-tiny .cm__win, .cm.is-tiny .cm__stem { display: none; }
+.cm.is-tiny .cm__dot { width: 14px; height: 14px; left: -7px; bottom: -7px; cursor: pointer; animation: ping 2.4s infinite; }
+.cm.is-tiny.is-on .cm__win, .cm.is-tiny.is-on .cm__stem { display: block; }
+@keyframes ping { 0% { box-shadow: 0 0 0 0 rgba(78,171,232,.6); } 70%, 100% { box-shadow: 0 0 0 12px rgba(78,171,232,0); } }
+@media (min-width: 900px) {
+  .areas { justify-content: center; bottom: 132px; }
+  .card, .timep { bottom: 176px; }
+}
