@@ -93,16 +93,26 @@
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   // Start with the credits folded into the (i) button so they don't cover the map on phones.
-  map.once('load', () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); });
+  const foldCredits = () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); };
+  foldCredits(); map.once('styledata', foldCredits); map.once('load', foldCredits);
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.touchPitch.enable();
   if (!('ontouchstart' in window)) $('#hint').textContent = 'Σύρε για να μετακινηθείς · δεξί κλικ ή Ctrl + σύρσιμο για να γυρίσεις';
 
-  // Peak label
-  const peak = document.createElement('div');
-  peak.className = 'peak';
-  peak.innerHTML = '<b>Μύτικας</b>2.918 μ';
-  new maplibregl.Marker({ element: peak, anchor: 'bottom' }).setLngLat(MYTIKAS).addTo(map);
+  // Peaks and places, so the visitor knows where they are
+  const LABELS = [
+    { t: 'peak', ll: MYTIKAS, h: '<b>Μύτικας</b>2.918 μ' },
+    { t: 'peak', ll: [22.7036, 39.7975], h: '<b>Κίσσαβος</b>1.978 μ' },
+    { t: 'place place--town', ll: [22.5025, 40.2719], h: 'Κατερίνη' },
+    { t: 'place place--town', ll: [22.1880, 39.8940], h: 'Ελασσόνα' },
+    { t: 'place', ll: [22.5800, 39.8870], h: 'Κοιλάδα των Τεμπών' },
+    { t: 'place place--sea', ll: [22.8200, 40.1900], h: 'ΘΕΡΜΑΪΚΟΣ ΚΟΛΠΟΣ' }
+  ];
+  LABELS.forEach((l) => {
+    const el = document.createElement('div');
+    el.className = l.t; el.innerHTML = l.h;
+    new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0' }).setLngLat(l.ll).addTo(map);
+  });
 
   // ── Camera windows + strip ──
   const markers = {}, chips = {};
@@ -154,6 +164,7 @@
     $('#cardMeta').textContent = meta.join(' · ');
     const ci = $('#cardImg');
     delete ci.dataset.alt; setPic(ci, cam);
+    playLive(cam);
     $('#cardLive').href = `/#cam/${cam.id}`;
     $('#cardLook').hidden = typeof cam.dir !== 'number';
     card.hidden = false;
@@ -161,6 +172,40 @@
   }
   const cardPic = $('#cardImg');
   setInterval(() => { if (current) setPic(cardPic, CAMS.find((c) => c.id === current)); }, REFRESH_MS);
+
+  // ── Live video inside the card (same streams as the site; the still stays underneath until it plays) ──
+  const HLSJS = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';
+  const vid = $('#cardVid'), pic = $('.card__pic'), badge = $('#cardBadge');
+  let hls = null, liveTimer = 0, liveFor = null;
+  const nativeHls = !!vid.canPlayType('application/vnd.apple.mpegurl');
+  let hlsJs = null;
+  const loadHlsJs = () => (window.Hls ? Promise.resolve() : (hlsJs ||= new Promise((ok, no) => {
+    const sc = document.createElement('script'); sc.src = HLSJS; sc.onload = ok; sc.onerror = () => { hlsJs = null; no(); };
+    document.head.append(sc);
+  })));
+  function stopLive() {
+    clearTimeout(liveTimer); liveFor = null;
+    if (hls) { hls.destroy(); hls = null; }
+    vid.removeAttribute('src'); vid.load();
+    pic.classList.remove('is-live'); badge.textContent = 'ΤΩΡΙΝΗ ΕΙΚΟΝΑ';
+  }
+  function playLive(cam) {
+    stopLive();
+    if (!cam.hls || cam.stillOnly) return;
+    liveFor = cam.id;
+    badge.textContent = 'ΣΥΝΔΕΣΗ…';
+    liveTimer = setTimeout(() => { if (liveFor === cam.id && !pic.classList.contains('is-live')) { stopLive(); } }, 15000);
+    vid.onplaying = () => { if (liveFor === cam.id) { pic.classList.add('is-live'); badge.textContent = '● LIVE'; } };
+    if (nativeHls) { vid.src = cam.hls; vid.play().catch(() => {}); return; }
+    if (!(window.MediaSource || window.ManagedMediaSource)) return stopLive();
+    loadHlsJs().then(() => {
+      if (liveFor !== cam.id || !window.Hls || !Hls.isSupported()) return;
+      hls = new Hls({ lowLatencyMode: false, liveSyncDurationCount: 3 });
+      hls.on(Hls.Events.ERROR, (e, d) => { if (d.fatal) stopLive(); });
+      hls.loadSource(cam.hls); hls.attachMedia(vid);
+      vid.play().catch(() => {});
+    }).catch(stopLive);
+  }
 
   function flyTo(cam, look, duration) {
     stopOrbit();
@@ -178,9 +223,36 @@
 
   $('#cardClose').addEventListener('click', () => {
     $('#card').hidden = true;
+    stopLive();
     if (current) { markers[current].el.classList.remove('is-on'); chips[current].classList.remove('is-on'); setCone(current, false); current = null; }
   });
   $('#cardLook').addEventListener('click', () => { stopTour(); if (current) flyTo(CAMS.find((c) => c.id === current), true); });
+
+  // ── Sky and light follow the real Sun over Olympus (day, golden hour, dusk, night) ──
+  const SKIES = {
+    day:    { sky: '#6aa7e0', hor: '#dbe8f6', fog: '#c9d8ea', bright: 1,    sat: 0.08, label: '☀ Μέρα στον Όλυμπο' },
+    golden: { sky: '#e9925a', hor: '#ffd6a3', fog: '#f0c49a', bright: 0.9,  sat: 0.2,  label: '🌅 Χρυσή ώρα στον Όλυμπο' },
+    dusk:   { sky: '#33436f', hor: '#d98a6a', fog: '#59587a', bright: 0.6,  sat: -0.1, label: '🌆 Σούρουπο στον Όλυμπο' },
+    night:  { sky: '#060b1d', hor: '#1d2b52', fog: '#141f3d', bright: 0.38, sat: -0.35, label: '🌙 Νύχτα στον Όλυμπο' }
+  };
+  const forced = new URLSearchParams(location.search).get('sky');
+  const skyChip = document.createElement('div');
+  skyChip.className = 'sky-chip'; document.body.append(skyChip);
+  function paintSky() {
+    let k = forced in SKIES ? forced : 'day';
+    if (!(forced in SKIES) && window.NHE_SUN) {
+      const e = NHE_SUN.elevation(new Date(), MYTIKAS[1], MYTIKAS[0]);
+      k = e > 6 ? 'day' : e > -4 ? 'golden' : e > -10 ? 'dusk' : 'night';
+    }
+    const c = SKIES[k];
+    map.setSky({ 'sky-color': c.sky, 'horizon-color': c.hor, 'fog-color': c.fog,
+      'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.25, 'atmosphere-blend': 0.6 });
+    map.setPaintProperty('sat', 'raster-brightness-max', c.bright);
+    map.setPaintProperty('sat', 'raster-saturation', c.sat);
+    skyChip.textContent = c.label;
+  }
+  if (map.isStyleLoaded()) paintSky(); else map.once('style.load', paintSky);
+  setInterval(paintSky, 5 * 60 * 1000);
 
   // ── Gentle orbit around Olympus until the visitor touches the map ──
   let orbiting = !matchMedia('(prefers-reduced-motion: reduce)').matches, raf = 0;
