@@ -4,17 +4,26 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <title>Όλυμπος 3D · οι κάμερες πάνω στο βουνό | Northellas.eyes</title>
-  <meta name="description" content="Πέτα γύρω από τον Όλυμπο σε 3D και δες κάθε κάμερα του Northellas.eyes στη θέση της, με τη ζωντανή της εικόνα.">
+  <meta name="description" content="Πέτα γύρω από τον Όλυμπο σε 3D, δες κάθε κάμερα του Northellas.eyes ζωντανά πάνω στο βουνό και μπες μέσα της.">
   <meta name="robots" content="noindex">
   <meta name="theme-color" content="#070d1a">
   <link rel="icon" href="/favicon.ico" sizes="any">
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
   <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
-  <link rel="stylesheet" href="/3d/olympus3d.css?v=2">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=4">
 </head>
 <body>
   <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Opening title, shown while the camera flies in from high above -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <p class="intro__eyebrow">Northellas.eyes παρουσιάζει</p>
+    <h1 class="intro__title">ΟΛΥΜΠΟΣ</h1>
+    <p class="intro__sub">Το βουνό των θεών, ζωντανά από <b id="introCount">11</b> κάμερες</p>
+    <p class="intro__skip">Άγγιξε για να ξεκινήσεις</p>
+  </div>
 
   <header class="top">
     <a class="top__back" href="/#map" aria-label="Πίσω στο northellaseyes.gr">
@@ -29,28 +38,47 @@
     </button>
   </header>
 
+  <div class="chips">
+    <div class="chipline" id="skyChip"></div>
+    <div class="chipline" id="summitChip" hidden></div>
+  </div>
+
   <aside class="card" id="card" hidden aria-live="polite">
     <button class="card__close" id="cardClose" type="button" aria-label="Κλείσιμο">×</button>
-    <div class="card__pic">
-      <img id="cardImg" alt="">
-      <video id="cardVid" muted playsinline autoplay disablepictureinpicture aria-hidden="true"></video>
-      <span class="card__badge" id="cardBadge">ΤΩΡΙΝΗ ΕΙΚΟΝΑ</span>
-    </div>
-    <div class="card__body">
+    <div class="card__head">
       <h2 id="cardName"></h2>
-      <p id="cardMeta"></p>
-      <div class="card__acts">
-        <a class="btn btn--live" id="cardLive" href="/">● Δες live</a>
-        <button class="btn" id="cardLook" type="button">Πού κοιτάει</button>
-      </div>
+      <span class="card__wx" id="cardWx" hidden></span>
+    </div>
+    <p class="card__meta" id="cardMeta"></p>
+    <div class="card__acts">
+      <button class="btn btn--enter" id="cardEnter" type="button"><span aria-hidden="true">◉</span> Μπες στην κάμερα</button>
+      <a class="btn" id="cardLive" href="/">Άνοιξε στο site</a>
     </div>
   </aside>
+
+  <!-- "Inside the camera": the real picture over the same view in 3D, with a slider between them -->
+  <section class="real" id="real" hidden aria-label="Η πραγματική εικόνα της κάμερας">
+    <div class="real__media" id="realMedia">
+      <img id="realImg" alt="">
+      <video id="realVid" muted playsinline autoplay disablepictureinpicture></video>
+    </div>
+    <div class="real__handle" id="realHandle" role="slider" aria-label="Σύγκριση 3D και πραγματικής εικόνας" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
+      <span class="real__knob" aria-hidden="true">⟷</span>
+    </div>
+    <span class="real__tag real__tag--l" id="realTag">ΤΩΡΑ</span>
+    <span class="real__tag real__tag--r">3D</span>
+    <p class="real__name" id="realName"></p>
+    <div class="real__bar">
+      <button class="btn" id="realBack" type="button">← Πίσω στο 3D</button>
+      <a class="btn btn--live" id="realSite" href="/">● Άνοιξε στο site</a>
+    </div>
+  </section>
 
   <nav class="strip" id="strip" aria-label="Κάμερες γύρω από τον Όλυμπο"></nav>
 
   <script src="/cams.js?v=demo3d"></script>
   <script src="/sun.js?v=20261213a"></script>
   <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
-  <script src="/3d/olympus3d.js?v=3"></script>
+  <script src="/3d/olympus3d.js?v=4"></script>
 </body>
 </html>
