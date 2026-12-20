@@ -5,7 +5,7 @@
  * "window" standing on the terrain. The chosen camera plays its live stream right there on the mountain, and
  * «Μπες στην κάμερα» flies to the camera's own viewpoint and wipes from the 3D view into the real picture.
  * Weather comes from the site's own /weather function (Open-Meteo); snow or rain falls on screen when it
- * really does on Olympus. URL switches for previewing: ?sky=day|golden|dusk|night, ?fx=snow|rain, ?intro=0.
+ * really does on Olympus. Lightning (/lightning, EUMETSAT MTG) is drawn as 3D strikes at the real spots. URL switches for previewing: ?sky=day|golden|dusk|night, ?fx=snow|rain, ?bolt=demo, ?intro=0.
  */
 (() => {
   'use strict';
@@ -573,7 +573,6 @@
 
   // ── Live weather layers draped on the terrain: rain radar (RainViewer) and lightning (EUMETSAT MTG) ──
   const RADAR_JSON = 'https://api.rainviewer.com/public/weather-maps.json';
-  const LI_WMS = 'https://view.eumetsat.int/geoserver/wms?service=WMS&request=GetMap&version=1.3.0&layers=mtg_fd:li_afa&styles=&format=image/png&transparent=true&crs=EPSG:3857&width=256&height=256&bbox={bbox-epsg-3857}';
   const wxOn = { radar: true, bolt: true };
   try { Object.assign(wxOn, JSON.parse(localStorage.getItem('nhe-3d-wx') || '{}')); } catch { /* defaults */ }
   const hmA = (d) => d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false, timeZone: 'Europe/Athens' });
@@ -600,18 +599,95 @@
       $('#tRadar').querySelector('small').textContent = hmA(new Date(f.time * 1000));
     } catch { $('#tRadar').querySelector('small').textContent = '✕'; }
   }
-  function bolt() {
+  // Lightning as 3D strikes: positions come from the satellite's recent-flash image (via /lightning),
+  // and each spot gets a bolt that drops from the sky onto the ground, flickers and lights the land.
+  const LI_BOX = [19.5, 38.5, 28, 42.8];
+  const strikes = []; // { m: Marker, el, timer }
+  function clearStrikes() { strikes.forEach((s) => { clearTimeout(s.timer); s.m.remove(); }); strikes.length = 0; }
+  function boltPath(h) {
+    // a jagged bolt from the top (y=0) to the ground (y=h), with one short branch
+    let x = 30, y = 0, d = `M${x} 0`;
+    const pts = [];
+    while (y < h) { y = Math.min(h, y + 8 + Math.random() * 16); x = Math.max(6, Math.min(54, x + (Math.random() - 0.5) * 22)); d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; pts.push([x, y]); }
+    const b = pts[Math.floor(pts.length * (0.25 + Math.random() * 0.3))] || [30, h / 3];
+    let bx = b[0], by = b[1], br = `M${bx.toFixed(1)} ${by.toFixed(1)}`;
+    const dir = Math.random() < 0.5 ? -1 : 1;
+    for (let i = 0; i < 4; i++) { by += 8 + Math.random() * 10; bx += dir * (4 + Math.random() * 8); br += ` L${bx.toFixed(1)} ${by.toFixed(1)}`; }
+    return { d, br };
+  }
+  function strikeHeight() { return Math.round(Math.max(70, Math.min(260, 90 * Math.pow(1.45, map.getZoom() - 7.5)))); }
+  function flash(s) {
+    const h = strikeHeight();
+    const { d, br } = boltPath(h);
+    s.el.style.height = h + 'px';
+    s.el.querySelector('svg').setAttribute('viewBox', `0 0 60 ${h}`);
+    s.el.querySelectorAll('.bolt__main').forEach((p) => p.setAttribute('d', d));
+    s.el.querySelectorAll('.bolt__br').forEach((p) => p.setAttribute('d', br));
+    s.el.classList.remove('is-flash'); void s.el.offsetWidth; s.el.classList.add('is-flash');
+    // a near, on-screen strike lights the whole scene for an instant
+    const pt = map.project(s.ll);
+    if (pt.x > 0 && pt.y > 0 && pt.x < innerWidth && pt.y < innerHeight && Math.random() < 0.5) {
+      document.body.classList.remove('is-thunder'); void document.body.offsetWidth; document.body.classList.add('is-thunder');
+    }
+    s.timer = setTimeout(() => flash(s), 1200 + Math.random() * 3300);
+  }
+  function placeStrikes(points) {
+    clearStrikes();
+    points.slice(0, 60).forEach((ll, i) => {
+      const el = document.createElement('div');
+      el.className = 'bolt';
+      el.innerHTML = '<svg preserveAspectRatio="none" aria-hidden="true"><path class="bolt__glow bolt__main"/><path class="bolt__glow bolt__br"/><path class="bolt__core bolt__main"/><path class="bolt__core bolt__br"/></svg><i class="bolt__hit"></i>';
+      const s = { el, ll, m: new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.25' }).setLngLat(ll).addTo(map) };
+      strikes.push(s);
+      s.timer = setTimeout(() => flash(s), 300 + i * 180 + Math.random() * 2500);
+    });
+    const n = points.length;
+    $('#tBolt').querySelector('small').textContent = n ? `${n} τώρα` : 'κανένας τώρα';
+  }
+  async function bolt() {
     if (!wxOn.bolt) return;
-    const stamp = Math.floor(Date.now() / 300000);
-    setLayer('bolt', `${LI_WMS}&_t=${stamp}`, { maxzoom: 9, opacity: 0.95, attribution: 'Κεραυνοί: <a href="https://view.eumetsat.int/">EUMETSAT</a>' });
-    $('#tBolt').querySelector('small').textContent = 'live';
+    const demo = params.get('bolt') === 'demo';
+    if (demo) {
+      const pts = Array.from({ length: 14 }, () => [22.15 + Math.random() * 0.75, 39.9 + Math.random() * 0.45]);
+      placeStrikes(pts);
+      return;
+    }
+    try {
+      const r = await fetch('/lightning?t=' + Math.floor(Date.now() / 300000));
+      if (!r.ok) throw new Error('no data');
+      const bmp = await createImageBitmap(await r.blob());
+      const cv = document.createElement('canvas');
+      cv.width = bmp.width; cv.height = bmp.height;
+      const cx = cv.getContext('2d', { willReadFrequently: true });
+      cx.drawImage(bmp, 0, 0);
+      const { data, width, height } = cx.getImageData(0, 0, cv.width, cv.height);
+      // group lit pixels into ~10 px cells (≈ 12 km), one strike spot per cell
+      const CELL = 10, seen = new Map();
+      for (let y = 0; y < height; y += 2) {
+        for (let x = 0; x < width; x += 2) {
+          if (data[(y * width + x) * 4 + 3] < 40) continue;
+          const k = `${Math.floor(x / CELL)},${Math.floor(y / CELL)}`;
+          const c = seen.get(k) || { x: 0, y: 0, n: 0 };
+          c.x += x; c.y += y; c.n++; seen.set(k, c);
+        }
+      }
+      const pts = [...seen.values()].sort((a, b) => b.n - a.n).map((c) => [
+        LI_BOX[0] + ((c.x / c.n) / width) * (LI_BOX[2] - LI_BOX[0]),
+        LI_BOX[3] - ((c.y / c.n) / height) * (LI_BOX[3] - LI_BOX[1])
+      ]);
+      placeStrikes(pts);
+    } catch { $('#tBolt').querySelector('small').textContent = '✕'; }
   }
   function toggleWx(k) {
     wxOn[k] = !wxOn[k];
     try { localStorage.setItem('nhe-3d-wx', JSON.stringify(wxOn)); } catch { /* private mode */ }
     wxButtons();
     if (wxOn[k]) (k === 'radar' ? radar() : bolt());
-    else { if (map.getLayer(k)) map.removeLayer(k); if (map.getSource(k)) map.removeSource(k); $(k === 'radar' ? '#tRadar' : '#tBolt').querySelector('small').textContent = ''; }
+    else {
+      if (k === 'bolt') clearStrikes();
+      if (map.getLayer(k)) map.removeLayer(k); if (map.getSource(k)) map.removeSource(k);
+      $(k === 'radar' ? '#tRadar' : '#tBolt').querySelector('small').textContent = '';
+    }
   }
   $('#tRadar').addEventListener('click', () => toggleWx('radar'));
   $('#tBolt').addEventListener('click', () => toggleWx('bolt'));

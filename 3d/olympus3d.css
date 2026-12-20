@@ -213,3 +213,21 @@ body.is-intro .areas, body.is-real .areas { opacity: 0; pointer-events: none; }
   .areas { justify-content: center; bottom: 132px; }
   .card, .timep { bottom: 176px; }
 }
+
+/* 3D lightning: a bolt standing on the strike spot, flickering like the real thing */
+.bolt { position: relative; width: 60px; height: 120px; pointer-events: none; }
+.bolt svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; opacity: 0; }
+.bolt path { fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.bolt__glow { stroke: rgba(150, 190, 255, .55); stroke-width: 10; filter: blur(3px); }
+.bolt__core { stroke: #fff; stroke-width: 2.6; }
+.bolt__br.bolt__core { stroke-width: 1.2; }
+.bolt__hit { position: absolute; left: 50%; bottom: -14px; width: 56px; height: 28px; margin-left: -28px; border-radius: 50%; opacity: 0;
+  background: radial-gradient(closest-side, rgba(230, 240, 255, .95), rgba(150, 190, 255, .45) 45%, transparent); }
+.bolt.is-flash svg { animation: strike .55s linear; }
+.bolt.is-flash .bolt__hit { animation: hit .9s ease-out; }
+@keyframes strike { 0% { opacity: 0; clip-path: inset(0 0 100% 0); } 8% { opacity: 1; clip-path: inset(0 0 0 0); } 18% { opacity: .15; } 28% { opacity: 1; } 40% { opacity: .3; } 52% { opacity: .9; } 100% { opacity: 0; } }
+@keyframes hit { 0% { opacity: 0; transform: scale(.4); } 12% { opacity: 1; transform: scale(1.2); } 100% { opacity: 0; transform: scale(1.6); } }
+#map::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: rgba(200, 220, 255, 0); }
+body.is-thunder #map::after { animation: thunder .45s ease-out; }
+@keyframes thunder { 0% { background: rgba(200,220,255,0); } 10% { background: rgba(200,220,255,.22); } 25% { background: rgba(200,220,255,.04); } 35% { background: rgba(200,220,255,.14); } 100% { background: rgba(200,220,255,0); } }
+@media (prefers-reduced-motion: reduce) { .bolt.is-flash svg { animation-duration: 1.5s; } body.is-thunder #map::after { animation: none; } }
