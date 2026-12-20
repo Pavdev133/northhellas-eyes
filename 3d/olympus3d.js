@@ -250,12 +250,18 @@
 
   // ── «Μπες στην κάμερα»: fly to the camera's own eye, then wipe from 3D into the real picture ──
   const real = $('#real');
-  let saved = null;
-  function enter() {
-    const cam = camById(current);
+  const EYE_CAMS = CAMS.filter(hasDir);
+  let saved = null, inReal = null, realTimer = 0;
+  function enter(cam, { tour = false } = {}) {
+    cam = cam || camById(current);
     if (!cam || !hasDir(cam)) return;
-    stopTour(); stopOrbit();
-    saved = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    if (!tour) stopTour();
+    stopOrbit();
+    if (!document.body.classList.contains('is-real')) {
+      saved = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
+    }
+    if (current !== cam.id) select(cam.id, false);
+    hideReal();
     const o = lngLat(cam);
     const ground = map.queryTerrainElevation(o) ?? (cam.alt || 0) * EXAG;
     const eye = ground + 60;
@@ -263,34 +269,69 @@
     const opts = map.calculateCameraOptionsFromTo(new maplibregl.LngLat(o[0], o[1]), eye,
       new maplibregl.LngLat(target[0], target[1]), Math.max(0, eye - 260));
     document.body.classList.add('is-real');
+    $('#realName').textContent = cam.name.el;
+    $('#realDir').textContent = `🧭 κοιτάει ${dirName(cam.dir)} · ${Math.round(cam.dir)}°`;
+    real.hidden = false; // name, compass and buttons show during the flight; the picture comes after
+    inReal = cam.id;
+    map.stop();
     map.flyTo({ ...opts, padding: { top: 0, left: 0, right: 0, bottom: 0 }, duration: reduced ? 0 : 4200, essential: true });
-    map.once('moveend', () => showReal(cam));
+    map.once('moveend', () => { if (inReal === cam.id) showReal(cam); });
   }
   function setCut(pct) { real.style.setProperty('--cut', pct + '%'); $('#realHandle').setAttribute('aria-valuenow', String(Math.round(100 - pct))); }
+  function hideReal() {
+    clearTimeout(realTimer);
+    real.classList.remove('is-in', 'is-live', 'is-shown');
+    setCut(100);
+  }
   function showReal(cam) {
     if (!document.body.classList.contains('is-real')) return;
-    $('#realName').textContent = cam.name.el;
     $('#realSite').href = `/#cam/${cam.id}`;
     const img = $('#realImg'); delete img.dataset.alt; setPic(img, cam);
-    $('#realVid').remove(); // the shared live element takes its place
     live.start(cam);
     live.mount($('#realMedia'), (p) => { real.classList.toggle('is-live', p); $('#realTag').textContent = p ? '● LIVE' : 'ΤΩΡΑ'; });
-    setCut(100);
     real.hidden = false;
-    real.classList.add('is-in');
+    real.classList.add('is-in', 'is-shown');
     requestAnimationFrame(() => requestAnimationFrame(() => {
       setCut(0); // the real picture sweeps over the 3D view…
-      setTimeout(() => { if (!real.hidden && real.classList.contains('is-in')) setCut(50); }, 2600); // …then halves to compare
+      realTimer = setTimeout(() => { if (real.classList.contains('is-in')) setCut(50); }, 2600); // …then halves to compare
     }));
   }
   function leave() {
-    real.hidden = true; real.classList.remove('is-in', 'is-live');
+    stopTour();
+    hideReal(); inReal = null;
+    real.hidden = true;
     document.body.classList.remove('is-real');
     if (current) mountInWindow(current);
+    map.stop();
     if (saved) map.flyTo({ ...saved, duration: reduced ? 0 : 2600, essential: true });
   }
-  $('#cardEnter').addEventListener('click', enter);
+  function hop(step) {
+    stopTour();
+    const i = EYE_CAMS.findIndex((c) => c.id === inReal);
+    enter(EYE_CAMS[(i + step + EYE_CAMS.length) % EYE_CAMS.length]);
+  }
+  $('#cardEnter').addEventListener('click', () => enter());
   $('#realBack').addEventListener('click', leave);
+  $('#realPrev').addEventListener('click', () => hop(-1));
+  $('#realNext').addEventListener('click', () => hop(1));
+  addEventListener('keydown', (e) => {
+    if (!inReal) return;
+    if (e.key === 'Escape') leave();
+    if (e.key === 'PageDown' || e.key === ']') hop(1);
+    if (e.key === 'PageUp' || e.key === '[') hop(-1);
+  });
+
+  // Share one camera of the 3D view
+  $('#cardShare').addEventListener('click', async () => {
+    const cam = camById(current);
+    if (!cam) return;
+    const url = `${location.origin}/3d/#${cam.id}`;
+    const btn = $('#cardShare');
+    try {
+      if (navigator.share) await navigator.share({ title: `${cam.name.el} · Όλυμπος 3D`, text: 'Δες την κάμερα πάνω στον Όλυμπο σε 3D', url });
+      else { await navigator.clipboard.writeText(url); btn.textContent = '✓'; setTimeout(() => { btn.textContent = '↗'; }, 1800); }
+    } catch { /* cancelled */ }
+  });
   // Drag the line to compare the 3D view with the real picture
   (() => {
     const h = $('#realHandle');
@@ -307,37 +348,83 @@
     });
   })();
 
-  // ── Sky and light follow the real Sun over Olympus ──
-  const SKIES = {
-    day:    { sky: '#6aa7e0', hor: '#dbe8f6', fog: '#c9d8ea', bright: 1,    sat: 0.08,  label: '☀ Μέρα στον Όλυμπο' },
-    golden: { sky: '#e9925a', hor: '#ffd6a3', fog: '#f0c49a', bright: 0.9,  sat: 0.2,   label: '🌅 Χρυσή ώρα στον Όλυμπο' },
-    dusk:   { sky: '#33436f', hor: '#d98a6a', fog: '#59587a', bright: 0.6,  sat: -0.1,  label: '🌆 Σούρουπο στον Όλυμπο' },
-    night:  { sky: '#060b1d', hor: '#1d2b52', fog: '#141f3d', bright: 0.38, sat: -0.35, label: '🌙 Νύχτα στον Όλυμπο' }
-  };
+  // ── Sun: sky colours, light and the mountain's shadows follow the real Sun (or the time picked on the slider) ──
+  const RAD = Math.PI / 180;
+  function sunPos(date, lat, lon) {
+    const d = date.getTime() / 864e5 + 2440587.5 - 2451545;
+    const g = (357.529 + 0.98560028 * d) * RAD, q = 280.459 + 0.98564736 * d;
+    const L = (q + 1.915 * Math.sin(g) + 0.02 * Math.sin(2 * g)) * RAD, e = (23.439 - 0.00000036 * d) * RAD;
+    const ra = Math.atan2(Math.cos(e) * Math.sin(L), Math.cos(L)) / RAD;
+    const dec = Math.asin(Math.sin(e) * Math.sin(L));
+    const eqt = ((((q - ra) % 360) + 540) % 360 - 180) * 4;
+    const utcMin = ((date.getTime() % 864e5) + 864e5) % 864e5 / 6e4;
+    const H = ((utcMin + eqt + lon * 4) / 4 - 180) * RAD, la = lat * RAD;
+    const el = Math.asin(Math.sin(la) * Math.sin(dec) + Math.cos(la) * Math.cos(dec) * Math.cos(H)) / RAD;
+    const az = (Math.atan2(Math.sin(H), Math.cos(H) * Math.sin(la) - Math.tan(dec) * Math.cos(la)) / RAD + 180) % 360;
+    return { el, az };
+  }
+  // Colour keyframes by sun elevation (degrees), blended in between
+  const KEYS = [
+    { e: -14, sky: '#050a1a', hor: '#16244a', fog: '#111b38', bright: 0.34, sat: -0.4, shade: 0.15 },
+    { e: -7,  sky: '#26345f', hor: '#c97a63', fog: '#4b4c70', bright: 0.55, sat: -0.15, shade: 0.3 },
+    { e: -1,  sky: '#e08655', hor: '#ffcf98', fog: '#eab48c', bright: 0.82, sat: 0.18, shade: 0.75 },
+    { e: 6,   sky: '#8db5df', hor: '#ffe2bb', fog: '#e6d6c4', bright: 0.95, sat: 0.14, shade: 0.6 },
+    { e: 20,  sky: '#6aa7e0', hor: '#dbe8f6', fog: '#c9d8ea', bright: 1, sat: 0.08, shade: 0.38 }
+  ];
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const mix = (a, b, t) => '#' + hex(a).map((v, i) => Math.round(v + (hex(b)[i] - v) * t).toString(16).padStart(2, '0')).join('');
+  const PRESET = { day: 30, golden: 2, dusk: -6, night: -20 };
+  let pickedTime = null; // Date chosen on the slider, or null for "now"
   let skyLabel = '';
   function paintSkyChip() {
     const f = $('#skyChip').dataset.fx;
-    $('#skyChip').textContent = skyLabel + (f === 'snow' ? ' · ❄ χιονίζει' : f === 'rain' ? ' · 🌧 βρέχει' : '');
+    $('#skyChip').innerHTML = skyLabel + (f === 'snow' ? ' · ❄ χιονίζει' : f === 'rain' ? ' · 🌧 βρέχει' : '');
   }
+  const hm = (d) => d.toLocaleTimeString('el-GR', { hour: '2-digit', minute: '2-digit', hour12: false });
   function paintSky() {
-    let k = params.get('sky');
-    if (!(k in SKIES)) {
-      k = 'day';
-      if (window.NHE_SUN) {
-        const e = NHE_SUN.elevation(new Date(), MYTIKAS[1], MYTIKAS[0]);
-        k = e > 6 ? 'day' : e > -4 ? 'golden' : e > -10 ? 'dusk' : 'night';
-      }
-    }
-    const c = SKIES[k];
-    map.setSky({ 'sky-color': c.sky, 'horizon-color': c.hor, 'fog-color': c.fog,
+    const when = pickedTime || new Date();
+    const sun = sunPos(when, MYTIKAS[1], MYTIKAS[0]);
+    const el = params.get('sky') in PRESET ? PRESET[params.get('sky')] : sun.el;
+    let i = KEYS.findIndex((k) => k.e > el);
+    const A = KEYS[Math.max(0, i < 0 ? KEYS.length - 1 : i - 1)], B = KEYS[i < 0 ? KEYS.length - 1 : i];
+    const t = A === B ? 0 : (el - A.e) / (B.e - A.e);
+    const num = (k) => A[k] + (B[k] - A[k]) * t;
+    map.setSky({ 'sky-color': mix(A.sky, B.sky, t), 'horizon-color': mix(A.hor, B.hor, t), 'fog-color': mix(A.fog, B.fog, t),
       'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.25, 'atmosphere-blend': 0.6 });
-    map.setPaintProperty('sat', 'raster-brightness-max', c.bright);
-    map.setPaintProperty('sat', 'raster-saturation', c.sat);
-    document.documentElement.classList.toggle('night', k === 'night' || k === 'dusk');
-    skyLabel = c.label; paintSkyChip();
+    map.setPaintProperty('sat', 'raster-brightness-max', num('bright'));
+    map.setPaintProperty('sat', 'raster-saturation', num('sat'));
+    // Shadows fall away from the Sun: light comes from its real compass direction
+    map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'map');
+    map.setPaintProperty('hill', 'hillshade-illumination-direction', sun.az);
+    map.setPaintProperty('hill', 'hillshade-exaggeration', num('shade'));
+    map.setPaintProperty('hill', 'hillshade-highlight-color', el > 0 ? (el < 10 ? 'rgba(255,190,120,0.35)' : 'rgba(255,255,255,0.18)') : 'rgba(0,0,0,0)');
+    map.setPaintProperty('hill', 'hillshade-shadow-color', el > -4 ? '#0b1630' : '#02050d');
+    document.documentElement.classList.toggle('night', el < -4);
+    const what = el > 6 ? '☀ Μέρα' : el > -4 ? '🌅 Χρυσή ώρα' : el > -10 ? '🌆 Σούρουπο' : '🌙 Νύχτα';
+    skyLabel = `${what} · <b>${pickedTime ? hm(pickedTime) : 'τώρα'}</b>`;
+    paintSkyChip();
   }
   map.once('style.load', paintSky);
-  setInterval(paintSky, 5 * 60 * 1000);
+  setInterval(() => { if (!pickedTime) paintSky(); }, 60 * 1000);
+
+  // Time slider: drag the Sun across today over Olympus
+  (() => {
+    const panel = $('#timePanel'), range = $('#timeRange');
+    const today0 = () => { const d = new Date(); d.setHours(0, 0, 0, 0); return d; };
+    const sd = window.NHE_SUN && NHE_SUN.sunDay(MYTIKAS[1], MYTIKAS[0]);
+    if (sd && sd.sunrise && sd.sunset) $('#timeSun').textContent = `Ανατολή ${hm(sd.sunrise)} · Δύση ${hm(sd.sunset)}`;
+    $('#skyChip').addEventListener('click', () => {
+      panel.hidden = !panel.hidden;
+      if (!panel.hidden) { const n = pickedTime || new Date(); range.value = n.getHours() * 60 + n.getMinutes(); }
+    });
+    range.addEventListener('input', () => {
+      pickedTime = new Date(today0().getTime() + range.value * 6e4);
+      $('#timeNow').hidden = false;
+      paintSky();
+    });
+    $('#timeNow').addEventListener('click', () => { pickedTime = null; $('#timeNow').hidden = true; panel.hidden = true; paintSky(); });
+    $('#timeClose').addEventListener('click', () => { panel.hidden = true; });
+  })();
 
   // ── Weather: temperature on every window, the summit's own reading, snow or rain on screen ──
   const wx = {};
@@ -440,25 +527,34 @@
   function stopOrbit() { orbiting = false; cancelAnimationFrame(raf); }
   ['mousedown', 'touchstart', 'wheel'].forEach((ev) => map.getCanvas().addEventListener(ev, () => { stopOrbit(); stopTour(); }, { passive: true }));
 
-  // ── Tour: fly from camera to camera, each one playing live on the mountain ──
+  // ── Tour: from camera to camera, stepping inside each one to show its live picture ──
   let touring = false, tourTimer = 0, tourI = 0;
   const tourBtn = $('#tour');
   function step() {
     if (!touring) return;
     const cam = CAMS[tourI % CAMS.length];
     tourI++;
-    select(cam.id, false);
-    flyTo(cam, 4500);
-    map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 6000); });
+    $('#realTour').textContent = `Ξενάγηση · ${((tourI - 1) % CAMS.length) + 1}/${CAMS.length}`;
+    if (hasDir(cam)) {
+      enter(cam, { tour: true });
+      map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 7500); });
+    } else {
+      if (document.body.classList.contains('is-real')) { hideReal(); real.hidden = true; document.body.classList.remove('is-real'); inReal = null; }
+      select(cam.id, false);
+      flyTo(cam, 4000);
+      map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 5000); });
+    }
   }
   function startTour() {
     stopOrbit(); touring = true; tourBtn.setAttribute('aria-pressed', 'true');
     tourBtn.querySelector('.ico').textContent = '❚❚'; tourBtn.querySelector('.lbl').textContent = 'Παύση';
+    $('#realTour').hidden = false;
     step();
   }
   function stopTour() {
     if (!touring) return;
     touring = false; clearTimeout(tourTimer);
+    $('#realTour').hidden = true;
     tourBtn.setAttribute('aria-pressed', 'false');
     tourBtn.querySelector('.ico').textContent = '▶'; tourBtn.querySelector('.lbl').textContent = 'Ξενάγηση';
   }

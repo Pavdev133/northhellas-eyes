@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
   <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
-  <link rel="stylesheet" href="/3d/olympus3d.css?v=4">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=5">
 </head>
 <body>
   <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
@@ -39,8 +39,15 @@
   </header>
 
   <div class="chips">
-    <div class="chipline" id="skyChip"></div>
+    <button class="chipline chipline--btn" id="skyChip" type="button" aria-label="Ώρα και φως στον Όλυμπο"></button>
     <div class="chipline" id="summitChip" hidden></div>
+  </div>
+
+  <div class="timep" id="timePanel" hidden>
+    <div class="timep__row"><b>Ο ήλιος στον Όλυμπο</b><button class="timep__x" id="timeClose" type="button" aria-label="Κλείσιμο">×</button></div>
+    <input type="range" id="timeRange" min="0" max="1439" step="5" aria-label="Ώρα της ημέρας">
+    <div class="timep__row"><small id="timeSun"></small><button class="timep__now" id="timeNow" type="button" hidden>↺ Τώρα</button></div>
+    <div class="timep__scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
   </div>
 
   <aside class="card" id="card" hidden aria-live="polite">
@@ -53,6 +60,7 @@
     <div class="card__acts">
       <button class="btn btn--enter" id="cardEnter" type="button"><span aria-hidden="true">◉</span> Μπες στην κάμερα</button>
       <a class="btn" id="cardLive" href="/">Άνοιξε στο site</a>
+      <button class="btn btn--icon" id="cardShare" type="button" aria-label="Κοινοποίηση">↗</button>
     </div>
   </aside>
 
@@ -60,17 +68,22 @@
   <section class="real" id="real" hidden aria-label="Η πραγματική εικόνα της κάμερας">
     <div class="real__media" id="realMedia">
       <img id="realImg" alt="">
-      <video id="realVid" muted playsinline autoplay disablepictureinpicture></video>
     </div>
     <div class="real__handle" id="realHandle" role="slider" aria-label="Σύγκριση 3D και πραγματικής εικόνας" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
       <span class="real__knob" aria-hidden="true">⟷</span>
     </div>
     <span class="real__tag real__tag--l" id="realTag">ΤΩΡΑ</span>
     <span class="real__tag real__tag--r">3D</span>
-    <p class="real__name" id="realName"></p>
+    <div class="real__head">
+      <p class="real__name" id="realName"></p>
+      <p class="real__dir" id="realDir"></p>
+      <p class="real__tour" id="realTour" hidden></p>
+    </div>
     <div class="real__bar">
-      <button class="btn" id="realBack" type="button">← Πίσω στο 3D</button>
-      <a class="btn btn--live" id="realSite" href="/">● Άνοιξε στο site</a>
+      <button class="btn btn--icon" id="realPrev" type="button" aria-label="Προηγούμενη κάμερα">‹</button>
+      <button class="btn" id="realBack" type="button">✕ Έξοδος</button>
+      <a class="btn btn--live" id="realSite" href="/">● Στο site</a>
+      <button class="btn btn--icon" id="realNext" type="button" aria-label="Επόμενη κάμερα">›</button>
     </div>
   </section>
 
@@ -79,6 +92,6 @@
   <script src="/cams.js?v=demo3d"></script>
   <script src="/sun.js?v=20261213a"></script>
   <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
-  <script src="/3d/olympus3d.js?v=4"></script>
+  <script src="/3d/olympus3d.js?v=5"></script>
 </body>
 </html>
