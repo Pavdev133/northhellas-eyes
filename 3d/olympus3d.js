@@ -94,7 +94,7 @@
   const withIntro = !reduced && !deepLink && params.get('intro') !== '0';
   const map = new maplibregl.Map({
     container: 'map',
-    ...(withIntro ? { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 } : HOME),
+    ...(withIntro ? { ...HOME, zoom: HOME.zoom - 0.35, bearing: HOME.bearing + 28, pitch: 62 } : HOME),
     maxPitch: 85, minZoom: 6, maxZoom: 16.5,
     maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
@@ -930,7 +930,8 @@
   }
   tourBtn.addEventListener('click', () => (touring ? stopTour() : startTour()));
 
-  // ── Opening: a flight from high above the Thermaic Gulf down to the summit ──
+  // ── Opening: a title card covers the screen while the mountain loads (no flight, so nothing pops in);
+  // when the ground is ready the card lifts and the view drifts gently into place.
   const intro = $('#intro');
   function endIntro() {
     intro.classList.add('is-gone');
@@ -938,16 +939,31 @@
   }
   if (withIntro) {
     document.body.classList.add('is-intro');
-    let flying = false;
-    const fly = () => {
-      if (flying) return; flying = true;
-      map.flyTo({ ...HOME, duration: 9000, curve: 1.3, essential: true });
-      setTimeout(endIntro, 3200);
-      map.once('moveend', () => { endIntro(); startOrbit(); });
+    const bar = $('#introBar'), pct = $('#introPct');
+    let shown = 0, done = false;
+    const t0 = performance.now();
+    const tick = () => {
+      if (done) return;
+      // creeps towards 90% while tiles arrive; the last step waits for the map to be idle
+      const t = (performance.now() - t0) / 1000;
+      shown = Math.max(shown, Math.min(90, 90 * (1 - Math.exp(-t / 2.2))));
+      bar.style.transform = `scaleX(${shown / 100})`; pct.textContent = `${Math.round(shown)}%`;
+      requestAnimationFrame(tick);
     };
-    map.once('load', () => setTimeout(fly, 900));
-    setTimeout(fly, 4000); // don't wait forever on a slow connection
-    intro.addEventListener('click', () => { endIntro(); if (!flying) fly(); });
+    tick();
+    const reveal = () => {
+      if (done) return; done = true;
+      bar.style.transform = 'scaleX(1)'; pct.textContent = '100%';
+      setTimeout(() => {
+        endIntro();
+        map.easeTo({ ...HOME, duration: reduced ? 0 : 7000, easing: (x) => 1 - Math.pow(1 - x, 3), essential: true });
+        map.once('moveend', startOrbit);
+      }, 500);
+    };
+    // reveal when the ground is drawn, at least 2.6 s for the title, at most 9 s on a slow connection
+    map.once('idle', () => setTimeout(reveal, Math.max(0, 2600 - (performance.now() - t0))));
+    setTimeout(reveal, 9000);
+    intro.addEventListener('click', reveal);
   } else {
     intro.remove();
     if (deepLink) map.once('load', () => select(deepLink.id, true));

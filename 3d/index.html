@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
   <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
-  <link rel="stylesheet" href="/3d/olympus3d.css?v=12">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=13">
 </head>
 <body>
   <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
@@ -19,10 +19,11 @@
 
   <!-- Opening title, shown while the camera flies in from high above -->
   <div class="intro" id="intro" aria-hidden="true">
+    <div class="intro__logo"><img src="/img/logo-256.webp" width="96" height="96" alt=""></div>
     <p class="intro__eyebrow">Northellas.eyes παρουσιάζει</p>
     <h1 class="intro__title">ΟΛΥΜΠΟΣ</h1>
     <p class="intro__sub">Το βουνό των θεών, ζωντανά από <b id="introCount">11</b> κάμερες</p>
-    <p class="intro__skip">Άγγιξε για να ξεκινήσεις</p>
+    <div class="intro__load"><span class="intro__track"><i id="introBar"></i></span><small>Φορτώνει το βουνό σε 3D · <b id="introPct">0%</b></small></div>
   </div>
 
   <header class="top">
@@ -100,6 +101,6 @@
   <script src="/cams.js?v=demo3d"></script>
   <script src="/sun.js?v=20261213a"></script>
   <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
-  <script src="/3d/olympus3d.js?v=12"></script>
+  <script src="/3d/olympus3d.js?v=13"></script>
 </body>
 </html>
