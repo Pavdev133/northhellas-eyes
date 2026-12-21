@@ -86,6 +86,8 @@
   const dem = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const HOME = { center: [22.42, 40.12], zoom: small ? 9.9 : 10.7, pitch: 70, bearing: 250 };
   AREAS.olympus.view = HOME;
+  // Opening shot: high above Olympus, looking almost straight down on the summit
+  const INTRO_START = { center: [22.36, 40.07], zoom: small ? 9.0 : 9.6, pitch: 18, bearing: 160 };
   AREAS.west.view = { center: [21.45, 40.62], zoom: small ? 8.1 : 8.8, pitch: 60, bearing: 300 };
   AREAS.thess.view = { center: [23.3, 40.55], zoom: small ? 7.8 : 8.5, pitch: 55, bearing: 340 };
   AREAS.thrace.view = { center: [26.08, 41.2], zoom: small ? 7.8 : 8.4, pitch: 50, bearing: 0 };
@@ -94,7 +96,7 @@
   const withIntro = !reduced && !deepLink && params.get('intro') !== '0';
   const map = new maplibregl.Map({
     container: 'map',
-    ...(withIntro ? { ...HOME, zoom: HOME.zoom - 0.35, bearing: HOME.bearing + 28, pitch: 62 } : HOME),
+    ...(withIntro ? INTRO_START : HOME),
     maxPitch: 85, minZoom: 6, maxZoom: 16.5,
     maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
@@ -930,8 +932,8 @@
   }
   tourBtn.addEventListener('click', () => (touring ? stopTour() : startTour()));
 
-  // ── Opening: a title card covers the screen while the mountain loads (no flight, so nothing pops in);
-  // when the ground is ready the card lifts and the view drifts gently into place.
+  // ── Opening, like the start of a film: we wait high above Olympus until its ground is drawn (so nothing pops in),
+  // then the title rises and the camera sinks and swings round in one smooth move, ending low with the summit ahead.
   const intro = $('#intro');
   function endIntro() {
     intro.classList.add('is-gone');
@@ -939,31 +941,20 @@
   }
   if (withIntro) {
     document.body.classList.add('is-intro');
-    const bar = $('#introBar'), pct = $('#introPct');
-    let shown = 0, done = false;
+    let started = false;
+    const go = () => {
+      if (started) return; started = true;
+      intro.classList.add('is-ready');
+      const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
+      map.easeTo({ ...HOME, duration: reduced ? 0 : 11000, easing: ease, essential: true });
+      setTimeout(endIntro, 5200);
+      map.once('moveend', () => { endIntro(); startOrbit(); });
+    };
     const t0 = performance.now();
-    const tick = () => {
-      if (done) return;
-      // creeps towards 90% while tiles arrive; the last step waits for the map to be idle
-      const t = (performance.now() - t0) / 1000;
-      shown = Math.max(shown, Math.min(90, 90 * (1 - Math.exp(-t / 2.2))));
-      bar.style.transform = `scaleX(${shown / 100})`; pct.textContent = `${Math.round(shown)}%`;
-      requestAnimationFrame(tick);
-    };
-    tick();
-    const reveal = () => {
-      if (done) return; done = true;
-      bar.style.transform = 'scaleX(1)'; pct.textContent = '100%';
-      setTimeout(() => {
-        endIntro();
-        map.easeTo({ ...HOME, duration: reduced ? 0 : 7000, easing: (x) => 1 - Math.pow(1 - x, 3), essential: true });
-        map.once('moveend', startOrbit);
-      }, 500);
-    };
-    // reveal when the ground is drawn, at least 2.6 s for the title, at most 9 s on a slow connection
-    map.once('idle', () => setTimeout(reveal, Math.max(0, 2600 - (performance.now() - t0))));
-    setTimeout(reveal, 9000);
-    intro.addEventListener('click', reveal);
+    // start once the first view is fully drawn (at least 1.8 s for the title), at most after 6 s
+    map.once('idle', () => setTimeout(go, Math.max(0, 1800 - (performance.now() - t0))));
+    setTimeout(go, 6000);
+    intro.addEventListener('click', () => { go(); endIntro(); });
   } else {
     intro.remove();
     if (deepLink) map.once('load', () => select(deepLink.id, true));
