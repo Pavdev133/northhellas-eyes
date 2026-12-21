@@ -15,7 +15,7 @@
   <link rel="preload" as="script" href="/3d/vendor/maplibre-gl.js?v=5.24.2">
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
   <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
-  <link rel="stylesheet" href="/3d/olympus3d.css?v=17">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=19">
 </head>
 <body>
   <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
@@ -75,16 +75,14 @@
     </div>
   </aside>
 
-  <!-- "Inside the camera": the real picture over the same view in 3D, with a slider between them -->
+  <!-- "Inside the camera": after flying to the camera's own eye, its live picture opens as a screen over the 3D landscape -->
   <section class="real" id="real" hidden aria-label="Η πραγματική εικόνα της κάμερας">
-    <div class="real__media" id="realMedia">
-      <img id="realImg" alt="">
+    <div class="real__screen">
+      <div class="real__media" id="realMedia">
+        <img id="realImg" alt="">
+      </div>
+      <span class="real__tag" id="realTag">ΤΩΡΑ</span>
     </div>
-    <div class="real__handle" id="realHandle" role="slider" aria-label="Σύγκριση 3D και πραγματικής εικόνας" aria-valuemin="0" aria-valuemax="100" aria-valuenow="50" tabindex="0">
-      <span class="real__knob" aria-hidden="true">⟷</span>
-    </div>
-    <span class="real__tag real__tag--l" id="realTag">ΤΩΡΑ</span>
-    <span class="real__tag real__tag--r">3D</span>
     <div class="real__head">
       <p class="real__name" id="realName"></p>
       <p class="real__dir" id="realDir"></p>
@@ -104,6 +102,6 @@
   <script src="/cams.js?v=demo3d"></script>
   <script src="/sun.js?v=20261213a"></script>
   <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
-  <script src="/3d/olympus3d.js?v=18"></script>
+  <script src="/3d/olympus3d.js?v=19"></script>
 </body>
 </html>

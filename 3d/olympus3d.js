@@ -403,11 +403,9 @@
     map.flyTo({ ...opts, padding: { top: 0, left: 0, right: 0, bottom: 0 }, duration: reduced ? 0 : 4200, essential: true });
     map.once('moveend', () => { if (inReal === cam.id) showReal(cam); });
   }
-  function setCut(pct) { real.style.setProperty('--cut', pct + '%'); $('#realHandle').setAttribute('aria-valuenow', String(Math.round(100 - pct))); }
   function hideReal() {
     clearTimeout(realTimer);
-    real.classList.remove('is-in', 'is-live', 'is-shown');
-    setCut(100);
+    real.classList.remove('is-live', 'is-shown');
   }
   function showReal(cam) {
     if (!document.body.classList.contains('is-real')) return;
@@ -416,11 +414,7 @@
     live.start(cam);
     live.mount($('#realMedia'), (p) => { real.classList.toggle('is-live', p); $('#realTag').textContent = p ? '● LIVE' : 'ΤΩΡΑ'; });
     real.hidden = false;
-    real.classList.add('is-in', 'is-shown');
-    requestAnimationFrame(() => requestAnimationFrame(() => {
-      setCut(0); // the real picture sweeps over the 3D view…
-      realTimer = setTimeout(() => { if (real.classList.contains('is-in')) setCut(50); }, 2600); // …then halves to compare
-    }));
+    requestAnimationFrame(() => requestAnimationFrame(() => real.classList.add('is-shown'))); // the screen opens over the landscape
   }
   function leave() {
     stopTour();
@@ -440,6 +434,7 @@
   }
   $('#cardEnter').addEventListener('click', () => enter());
   $('#realBack').addEventListener('click', leave);
+  real.addEventListener('click', (e) => { if (e.target === real) leave(); }); // tap the dimmed landscape to go back
   $('#realPrev').addEventListener('click', () => hop(-1));
   $('#realNext').addEventListener('click', () => hop(1));
   addEventListener('keydown', (e) => {
@@ -460,22 +455,6 @@
       else { await navigator.clipboard.writeText(url); btn.textContent = '✓'; setTimeout(() => { btn.textContent = '↗'; }, 1800); }
     } catch { /* cancelled */ }
   });
-  // Drag the line to compare the 3D view with the real picture
-  (() => {
-    const h = $('#realHandle');
-    const at = (x) => setCut(Math.min(100, Math.max(0, 100 - (x / innerWidth) * 100)));
-    h.addEventListener('pointerdown', (e) => {
-      real.classList.remove('is-in'); real.classList.add('is-drag'); h.setPointerCapture(e.pointerId); at(e.clientX);
-    });
-    h.addEventListener('pointermove', (e) => { if (h.hasPointerCapture(e.pointerId)) at(e.clientX); });
-    h.addEventListener('pointerup', () => real.classList.remove('is-drag'));
-    h.addEventListener('keydown', (e) => {
-      const now = 100 - parseFloat(real.style.getPropertyValue('--cut') || '50');
-      if (e.key === 'ArrowLeft') setCut(Math.min(100, 100 - now + 5));
-      if (e.key === 'ArrowRight') setCut(Math.max(0, 100 - now - 5));
-    });
-  })();
-
   // ── Sun: sky colours, light and the mountain's shadows follow the real Sun (or the time picked on the slider) ──
   const RAD = Math.PI / 180;
   function sunPos(date, lat, lon) {
