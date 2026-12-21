@@ -241,7 +241,8 @@
     const img = el.querySelector('img');
     pics.push([img, cam]);
     el.addEventListener('click', (e) => { e.stopPropagation(); stopTour(); if (!AREAS[area].ids.includes(cam.id)) setArea(areaOf(cam.id), false); select(cam.id, true); });
-    markers[cam.id] = { el, m: new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.35' }).setLngLat(lngLat(cam)).addTo(map) };
+    // Camera windows stay fully visible: the terrain check often thinks a low coastal camera is behind a ridge
+    markers[cam.id] = { el, m: new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '1' }).setLngLat(lngLat(cam)).addTo(map) };
 
     const chip = document.createElement('button');
     chip.className = 'chip'; chip.type = 'button';
@@ -566,7 +567,7 @@
 
   // ── Weather: temperature on every window, the summit's own reading, snow or rain on screen ──
   const wx = {};
-  const wxIcon = (c, day) => (c == null ? '' : c === 0 ? (day === 0 ? '🌙' : '☀') : c <= 2 ? '⛅' : c === 3 ? '☁' : c <= 48 ? '🌫'
+  const wxIcon = (c, day) => (c == null ? '' : c === 0 ? (day === 0 ? '🌙' : '☀\uFE0F') : c <= 2 ? '⛅' : c === 3 ? '☁\uFE0F' : c <= 48 ? '🌫\uFE0F'
     : (c >= 71 && c <= 77) || c === 85 || c === 86 ? '❄' : c >= 95 ? '⛈' : '🌧');
   const isSnow = (c) => (c >= 71 && c <= 77) || c === 85 || c === 86;
   const isRain = (c) => (c >= 51 && c <= 67) || (c >= 80 && c <= 82) || c >= 95;
