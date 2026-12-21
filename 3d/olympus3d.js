@@ -48,15 +48,22 @@
   const windyImg = (id) => `https://images-webcams.windy.com/${String(id).slice(-2)}/${id}/current/full/${id}.jpg`;
   const bucket = () => Math.floor(Date.now() / REFRESH_MS);
   const bust = (u) => u + (u.includes('?') ? '&' : '?') + 't=' + bucket();
+  const windySmall = (id) => windyImg(id).replace('/current/full/', '/current/preview/');
   const snapOf = (c) => c.snap || (c.windy ? windyImg(c.windy) : '');
   const altOf = (c) => (c.snap && c.windy ? windyImg(c.windy) : '');
-  function setPic(img, cam) {
-    const alt = altOf(cam);
-    img.onerror = () => { if (alt && !img.dataset.alt) { img.dataset.alt = '1'; img.src = bust(alt); } };
-    img.src = bust(img.dataset.alt && alt ? alt : snapOf(cam));
+  // small: the little windows and chips get Windy's small picture first (a few KB instead of a full photo)
+  function setPic(img, cam, small) {
+    const list = [small && cam.windy ? windySmall(cam.windy) : '', snapOf(cam), altOf(cam)].filter(Boolean);
+    let i = Math.min(Number(img.dataset.try || 0), list.length - 1);
+    img.onerror = () => { if (i < list.length - 1) { i++; img.dataset.try = i; img.src = bust(list[i]); } };
+    img.src = bust(list[i]);
   }
-  const pics = []; // [img, cam], refreshed every minute
-  setInterval(() => pics.forEach(([img, cam]) => setPic(img, cam)), REFRESH_MS);
+  // Pictures load only when needed: the cameras of the area on screen first, the rest a little later
+  const pics = []; // [img, cam], refreshed every minute once loaded
+  function loadPics(filter) {
+    pics.forEach((p) => { if (!p.done && filter(p[1])) { p.done = true; setPic(p[0], p[1], true); } });
+  }
+  setInterval(() => pics.forEach((p) => { if (p.done) setPic(p[0], p[1], true); }), REFRESH_MS);
 
   // ── Geometry ──
   function dest([lng, lat], km, brg) {
@@ -108,9 +115,9 @@
       sources: {
         sat: { type: 'raster', tiles: [esri], tileSize: 256, maxzoom: 18,
           attribution: 'Εικόνα © Esri, Maxar, Earthstar Geographics' },
-        dem: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 14, encoding: 'terrarium',
+        dem: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 13, encoding: 'terrarium',
           attribution: 'Ανάγλυφο: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · Καιρός: <a href="https://open-meteo.com/">Open-Meteo</a>' },
-        hill: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 13, encoding: 'terrarium' },
+        hill: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 12, encoding: 'terrarium' },
         cones: { type: 'geojson', data: cones() },
         // OpenStreetMap vector tiles (OpenFreeMap, free, no key): village names, peaks, roads, buildings
         osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet',
@@ -232,7 +239,7 @@
         <span class="cm__pic"><img alt="" loading="lazy"></span><i class="cm__live"></i><b class="cm__t"></b><span class="cm__tag">ΤΩΡΑ</span>
         <span class="cm__name">${cam.name.el.split(' – ')[0]}</span></button>`;
     const img = el.querySelector('img');
-    setPic(img, cam); pics.push([img, cam]);
+    pics.push([img, cam]);
     el.addEventListener('click', (e) => { e.stopPropagation(); stopTour(); if (!AREAS[area].ids.includes(cam.id)) setArea(areaOf(cam.id), false); select(cam.id, true); });
     markers[cam.id] = { el, m: new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0.35' }).setLngLat(lngLat(cam)).addTo(map) };
 
@@ -240,7 +247,7 @@
     chip.className = 'chip'; chip.type = 'button';
     chip.innerHTML = `<img alt="" loading="lazy"><i></i><span>${cam.name.el}</span>`;
     const ci = chip.querySelector('img');
-    setPic(ci, cam); pics.push([ci, cam]);
+    pics.push([ci, cam]);
     chip.addEventListener('click', () => { stopTour(); select(cam.id, true); });
     $('#strip').append(chip);
     chips[cam.id] = chip;
@@ -263,6 +270,7 @@
   });
   function setArea(k, fly) {
     area = k;
+    loadPics((c) => AREAS[k].ids.includes(c.id));
     areaBar.querySelectorAll('button').forEach((b) => b.classList.toggle('is-on', b.dataset.k === k));
     CAMS.forEach((c) => { chips[c.id].hidden = !AREAS[k].ids.includes(c.id); });
     $('#strip').scrollTo({ left: 0 });
@@ -274,6 +282,7 @@
   }
 
   setArea('olympus', false);
+  setTimeout(() => loadPics(() => true), 12000); // everything else once the opening is over
 
   // ── Live player: one stream at a time, shown in the chosen window or inside the camera view ──
   const HLSJS = 'https://cdnjs.cloudflare.com/ajax/libs/hls.js/1.5.13/hls.min.js';
@@ -336,7 +345,7 @@
     setCone(current, false);
     current = null;
   }
-  function select(id, fly) {
+  function select(id, fly, { play = true } = {}) {
     const cam = camById(id);
     if (!cam) return;
     if (!AREAS[area].ids.includes(id)) setArea(areaOf(id), false);
@@ -353,8 +362,7 @@
     $('#cardEnter').hidden = !hasDir(cam);
     paintCardWx();
     $('#card').hidden = false;
-    live.start(cam);
-    mountInWindow(id);
+    if (play) { live.start(cam); mountInWindow(id); } else live.stop();
     if (fly) flyTo(cam);
   }
   function flyTo(cam, duration) {
@@ -403,7 +411,7 @@
   function showReal(cam) {
     if (!document.body.classList.contains('is-real')) return;
     $('#realSite').href = `/#cam/${cam.id}`;
-    const img = $('#realImg'); delete img.dataset.alt; setPic(img, cam);
+    const img = $('#realImg'); delete img.dataset.try; setPic(img, cam);
     live.start(cam);
     live.mount($('#realMedia'), (p) => { real.classList.toggle('is-live', p); $('#realTag').textContent = p ? '● LIVE' : 'ΤΩΡΑ'; });
     real.hidden = false;
@@ -911,27 +919,19 @@
     const list = areaCams();
     const cam = list[tourI % list.length];
     tourI++;
-    $('#realTour').textContent = `Ξενάγηση · ${((tourI - 1) % list.length) + 1}/${list.length}`;
-    if (hasDir(cam)) {
-      enter(cam, { tour: true });
-      map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 7500); });
-    } else {
-      if (document.body.classList.contains('is-real')) { hideReal(); real.hidden = true; document.body.classList.remove('is-real'); inReal = null; }
-      select(cam.id, false);
-      flyTo(cam, 4000);
-      map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 5000); });
-    }
+    // just fly to the spot; the card underneath lets anyone who wants step in or open it on the site
+    select(cam.id, false, { play: false });
+    flyTo(cam, 4000);
+    map.once('moveend', () => { if (touring) tourTimer = setTimeout(step, 5000); });
   }
   function startTour() {
     stopOrbit(); drone.stop(); touring = true; tourI = 0; tourBtn.setAttribute('aria-pressed', 'true');
     tourBtn.querySelector('.ico').textContent = '❚❚'; tourBtn.querySelector('.lbl').textContent = 'Παύση';
-    $('#realTour').hidden = false;
     step();
   }
   function stopTour() {
     if (!touring) return;
     touring = false; clearTimeout(tourTimer);
-    $('#realTour').hidden = true;
     tourBtn.setAttribute('aria-pressed', 'false');
     tourBtn.querySelector('.ico').textContent = '▶'; tourBtn.querySelector('.lbl').textContent = 'Ξενάγηση';
   }
@@ -950,14 +950,14 @@
     const go = () => {
       if (started) return; started = true;
       const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
-      map.easeTo({ ...HOME, duration: reduced ? 0 : 11000, easing: ease, essential: true });
-      setTimeout(endIntro, 5200);
+      map.easeTo({ ...HOME, duration: reduced ? 0 : 8000, easing: ease, essential: true });
+      setTimeout(endIntro, 3800);
       map.once('moveend', () => { endIntro(); startOrbit(); });
     };
     const t0 = performance.now();
     // start once the first view is fully drawn (at least 1.8 s for the title), at most after 6 s
-    map.once('idle', () => setTimeout(go, Math.max(0, 1800 - (performance.now() - t0))));
-    setTimeout(go, 6000);
+    map.once('idle', () => setTimeout(go, Math.max(0, 1200 - (performance.now() - t0))));
+    setTimeout(go, 3500);
     intro.addEventListener('click', () => { go(); endIntro(); });
   } else {
     intro.remove();
