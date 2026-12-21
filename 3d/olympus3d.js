@@ -97,6 +97,9 @@
   const map = new maplibregl.Map({
     container: 'map',
     ...(withIntro ? INTRO_START : HOME),
+    // iPhones have 3x screens: drawing 3D at 3x is heavy and can make Safari drop the picture; 2x looks the same
+    pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
+    fadeDuration: 150,
     maxPitch: 85, minZoom: 6, maxZoom: 16.5,
     maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
@@ -170,6 +173,8 @@
       }
     }
   });
+  // If the phone takes the 3D picture away (low memory), reload quietly instead of leaving a black or broken screen
+  map.getCanvas().addEventListener('webglcontextlost', (e) => { e.preventDefault(); setTimeout(() => location.reload(), 800); }, false);
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   // Credits start folded into the (i) button, so they don't cover the map on phones.
   // MapLibre unfolds them again whenever a source adds its credit; keep them folded unless the visitor opened them.
@@ -944,7 +949,6 @@
     let started = false;
     const go = () => {
       if (started) return; started = true;
-      intro.classList.add('is-ready');
       const ease = (x) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
       map.easeTo({ ...HOME, duration: reduced ? 0 : 11000, easing: ease, essential: true });
       setTimeout(endIntro, 5200);
