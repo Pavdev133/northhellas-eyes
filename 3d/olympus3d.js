@@ -86,6 +86,12 @@
   const dem = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const HOME = { center: [22.42, 40.12], zoom: small ? 9.9 : 10.7, pitch: 70, bearing: 250 };
   AREAS.olympus.view = HOME;
+  // The opening shot: right behind the Litochoro camera, its window big with the Northellas.eyes sticker, Olympus behind it
+  const INTRO_CAM = 'litochoro';
+  const introCam = (window.NHE_CAMS || []).find((c) => c.id === INTRO_CAM);
+  const INTRO_VIEW = introCam
+    ? { center: dest([introCam.ll[1], introCam.ll[0]], 0.3, introCam.dir + 180), zoom: small ? 14.6 : 15.2, pitch: 66, bearing: introCam.dir }
+    : { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 };
   AREAS.west.view = { center: [21.45, 40.62], zoom: small ? 8.1 : 8.8, pitch: 60, bearing: 300 };
   AREAS.thess.view = { center: [23.3, 40.55], zoom: small ? 7.8 : 8.5, pitch: 55, bearing: 340 };
   AREAS.thrace.view = { center: [26.08, 41.2], zoom: small ? 7.8 : 8.4, pitch: 50, bearing: 0 };
@@ -94,7 +100,7 @@
   const withIntro = !reduced && !deepLink && params.get('intro') !== '0';
   const map = new maplibregl.Map({
     container: 'map',
-    ...(withIntro ? { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 } : HOME),
+    ...(withIntro ? INTRO_VIEW : HOME),
     maxPitch: 85, minZoom: 6, maxZoom: 16.5,
     maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
@@ -123,6 +129,26 @@
         { id: 'hill', type: 'hillshade', source: 'hill', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#0b1630', 'hillshade-highlight-color': 'rgba(255,255,255,0.15)' } },
         { id: 'cones', type: 'fill', source: 'cones', paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#4eabe8'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'on'], false], 0.26, 0.12] } },
         { id: 'cones-line', type: 'line', source: 'cones', paint: { 'line-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#9fd3ff'], 'line-width': 1.2, 'line-opacity': 0.65 } },
+        // Snow on the high peaks, only when there really is snow (opacity set from the weather)
+        { id: 'snowcap', type: 'color-relief', source: 'hill', paint: { 'color-relief-opacity': 0,
+          'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, 'rgba(255,255,255,0)', 1500, 'rgba(255,255,255,0)', 1900, 'rgba(240,246,255,0.55)', 2400, 'rgba(250,252,255,0.85)'] } },
+        // Night: street lights along every road, lit windows, glowing villages (all from OpenStreetMap, sharp at any zoom)
+        { id: 'n-glow', type: 'circle', source: 'osm', 'source-layer': 'place', minzoom: 7,
+          filter: ['match', ['get', 'class'], ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood'], true, false],
+          paint: { 'circle-color': '#ffb85c', 'circle-blur': 1, 'circle-opacity': 0, 'circle-pitch-alignment': 'map',
+            'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 7, ['match', ['get', 'class'], 'city', 22, 'town', 9, 3], 13, ['match', ['get', 'class'], 'city', 260, 'town', 110, 'village', 45, 22]] } },
+        { id: 'n-roads-glow', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8,
+          filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service', 'street'], true, false],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': '#ff9d3c', 'line-blur': 3, 'line-opacity': 0,
+            'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, 2, 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 16, 9]] } },
+        { id: 'n-roads', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8,
+          filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service', 'street'], true, false],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], '#ffe3a8', '#ffd08a'], 'line-opacity': 0,
+            'line-width': ['interpolate', ['exponential', 1.5], ['zoom'], 8, 0.4, 14, ['match', ['get', 'class'], ['motorway', 'trunk', 'primary'], 3, 1.4]] } },
+        { id: 'n-buildings', type: 'fill', source: 'osm', 'source-layer': 'building', minzoom: 12,
+          paint: { 'fill-color': '#ffcf86', 'fill-opacity': 0, 'fill-antialias': true } },
         { id: 'roads', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 9,
           filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true, false],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -153,8 +179,16 @@
   });
   map.addControl(new maplibregl.AttributionControl({ compact: true }), 'bottom-right');
   // Credits start folded into the (i) button, so they don't cover the map on phones.
-  const foldCredits = () => { const a = document.querySelector('.maplibregl-ctrl-attrib'); if (a) a.classList.remove('maplibregl-compact-show'); };
-  foldCredits(); map.once('styledata', foldCredits); map.once('load', foldCredits); map.once('idle', foldCredits);
+  // MapLibre unfolds them again whenever a source adds its credit; keep them folded unless the visitor opened them.
+  (() => {
+    const box = document.querySelector('.maplibregl-ctrl-attrib');
+    if (!box) return;
+    let userOpen = false;
+    box.addEventListener('click', (e) => { if (e.target.closest('.maplibregl-ctrl-attrib-button')) userOpen = !userOpen; }, true);
+    const fold = () => { if (!userOpen && box.classList.contains('maplibregl-compact-show')) box.classList.remove('maplibregl-compact-show'); };
+    new MutationObserver(fold).observe(box, { attributes: true, attributeFilter: ['class'] });
+    fold();
+  })();
   map.addControl(new maplibregl.NavigationControl({ visualizePitch: true }), 'top-right');
   map.touchPitch.enable();
   if (!('ontouchstart' in window)) $('#hint').textContent = 'Σύρε για να μετακινηθείς · δεξί κλικ ή Ctrl + σύρσιμο για να γυρίσεις';
@@ -198,6 +232,7 @@
     el.innerHTML = `<span class="cm__stem"></span><span class="cm__dot"></span>
       <button class="cm__win" type="button" style="margin-left:${NUDGE[cam.id] || 0}px" aria-label="${cam.name.el}">
         <span class="cm__pic"><img alt="" loading="lazy"></span><i class="cm__live"></i><b class="cm__t"></b><span class="cm__tag">ΤΩΡΑ</span>
+        <img class="cm__sticker" src="/img/logo-128.webp" alt="" width="40" height="40" loading="lazy">
         <span class="cm__name">${cam.name.el.split(' – ')[0]}</span></button>`;
     const img = el.querySelector('img');
     setPic(img, cam); pics.push([img, cam]);
@@ -452,8 +487,8 @@
   }
   // Colour keyframes by sun elevation (degrees), blended in between
   const KEYS = [
-    { e: -14, sky: '#050a1a', hor: '#16244a', fog: '#111b38', bright: 0.34, sat: -0.4, shade: 0.15 },
-    { e: -7,  sky: '#26345f', hor: '#c97a63', fog: '#4b4c70', bright: 0.55, sat: -0.15, shade: 0.3 },
+    { e: -14, sky: '#0c1733', hor: '#2c4272', fog: '#1d2c52', bright: 0.66, sat: -0.28, shade: 0.5 },
+    { e: -7,  sky: '#2b3a68', hor: '#c97a63', fog: '#4b4c70', bright: 0.74, sat: -0.12, shade: 0.45 },
     { e: -1,  sky: '#e08655', hor: '#ffcf98', fog: '#eab48c', bright: 0.82, sat: 0.18, shade: 0.75 },
     { e: 6,   sky: '#8db5df', hor: '#ffe2bb', fog: '#e6d6c4', bright: 0.95, sat: 0.14, shade: 0.6 },
     { e: 20,  sky: '#6aa7e0', hor: '#dbe8f6', fog: '#c9d8ea', bright: 1, sat: 0.08, shade: 0.38 }
@@ -481,13 +516,22 @@
     map.setPaintProperty('sat', 'raster-brightness-max', num('bright'));
     map.setPaintProperty('sat', 'raster-saturation', num('sat'));
     // After dusk the towns light up: Black Marble city lights fade in as the Sun goes down
-    map.setPaintProperty('lights', 'raster-opacity', Math.max(0, Math.min(0.92, (-el - 3) / 9)));
+    const night = Math.max(0, Math.min(1, (-el - 3) / 9));
+    // NASA lights only from far away (they are coarse); up close the sharp OpenStreetMap lights take over
+    map.setPaintProperty('lights', 'raster-opacity', ['interpolate', ['linear'], ['zoom'], 7, 0.75 * night, 8.6, 0]);
+    map.setPaintProperty('n-glow', 'circle-opacity', ['interpolate', ['linear'], ['zoom'], 7, 0.35 * night, 9, 0.5 * night, 13, 0.32 * night]);
+    map.setPaintProperty('n-roads-glow', 'line-opacity', 0.38 * night);
+    map.setPaintProperty('n-roads', 'line-opacity', ['interpolate', ['linear'], ['zoom'], 8, 0.55 * night, 12, 0.95 * night]);
+    map.setPaintProperty('n-buildings', 'fill-opacity', 0.55 * night);
+    map.setPaintProperty('roads', 'line-opacity', 1 - night);
+    map.setPaintProperty('buildings', 'fill-extrusion-color', night > 0.5 ? '#8a7a62' : '#e9dfcf');
     // Shadows fall away from the Sun: light comes from its real compass direction
     map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'map');
-    map.setPaintProperty('hill', 'hillshade-illumination-direction', sun.az);
+    // by day the light comes from the Sun; at night a soft blue moonlight from the south-west keeps the relief readable
+    map.setPaintProperty('hill', 'hillshade-illumination-direction', el > -4 ? sun.az : 225);
     map.setPaintProperty('hill', 'hillshade-exaggeration', num('shade'));
-    map.setPaintProperty('hill', 'hillshade-highlight-color', el > 0 ? (el < 10 ? 'rgba(255,190,120,0.35)' : 'rgba(255,255,255,0.18)') : 'rgba(0,0,0,0)');
-    map.setPaintProperty('hill', 'hillshade-shadow-color', el > -4 ? '#0b1630' : '#02050d');
+    map.setPaintProperty('hill', 'hillshade-highlight-color', el > 0 ? (el < 10 ? 'rgba(255,190,120,0.35)' : 'rgba(255,255,255,0.18)') : 'rgba(170,200,255,0.32)');
+    map.setPaintProperty('hill', 'hillshade-shadow-color', el > -4 ? '#0b1630' : '#050a1c');
     document.documentElement.classList.toggle('night', el < -4);
     const what = el > 6 ? '☀ Μέρα' : el > -4 ? '🌅 Χρυσή ώρα' : el > -10 ? '🌆 Σούρουπο' : '🌙 Νύχτα';
     skyLabel = `${what} · <b>${pickedTime ? hm(pickedTime) : 'τώρα'}</b>`;
@@ -528,6 +572,8 @@
     el.hidden = !w;
     if (w) el.textContent = `${wxIcon(w.code, w.day)} ${deg(w.temp)}${w.wind ? ` · ${w.wind} km/h` : ''}`;
   }
+  function snowcap(on) { if (map.getLayer('snowcap')) map.setPaintProperty('snowcap', 'color-relief-opacity', on ? 1 : 0); }
+  if (params.get('snow') === '1') map.once('style.load', () => snowcap(true));
   async function loadWx() {
     const pts = [...CAMS.map((c) => c.ll), [MYTIKAS[1], MYTIKAS[0]]];
     try {
@@ -546,6 +592,7 @@
           const chip = $('#summitChip');
           chip.innerHTML = `⛰ Μύτικας τώρα: <b>${deg(w.temp)}</b> ${wxIcon(w.code, w.day)}${w.snow > 0 ? ` · ${fmt(w.snow)} εκ. χιόνι` : ''}`;
           chip.hidden = false;
+          snowcap(w.snow > 0 || params.get('snow') === '1');
         }
       });
       paintCardWx();
@@ -904,15 +951,40 @@
   }
   if (withIntro) {
     document.body.classList.add('is-intro');
+    // The opening camera: big window, sticker, live picture if it plays
+    const ic = markers[INTRO_CAM];
+    if (ic) {
+      ic.el.classList.add('is-on', 'is-intro-cam');
+      ic.m.setOpacity('1', '1');
+      live.start(camById(INTRO_CAM));
+      mountInWindow(INTRO_CAM);
+    }
     let flying = false;
     const fly = () => {
       if (flying) return; flying = true;
-      map.flyTo({ ...HOME, duration: 9000, curve: 1.3, essential: true });
-      setTimeout(endIntro, 3200);
-      map.once('moveend', () => { endIntro(); startOrbit(); });
+      // pull back from the camera, up over Litochoro, until all of Olympus is in view
+      map.flyTo({ ...HOME, duration: reduced ? 0 : 11000, curve: 1.15, essential: true });
+      setTimeout(endIntro, 3600);
+      map.once('moveend', () => {
+        endIntro();
+        if (ic && !current) { ic.el.classList.remove('is-on', 'is-live'); live.stop(); }
+        if (ic) { ic.el.classList.remove('is-intro-cam'); ic.m.setOpacity('1', '0.35'); }
+        startOrbit();
+      });
     };
-    map.once('load', () => setTimeout(fly, 900));
-    setTimeout(fly, 4000); // don't wait forever on a slow connection
+    // Once the ground is known, stand 500 m behind the camera, a little above it, looking where it looks
+    const frame = () => {
+      if (!introCam || flying) return;
+      const o = [introCam.ll[1], introCam.ll[0]];
+      const g = map.queryTerrainElevation(o);
+      if (g == null) return;
+      const eye = dest(o, 0.5, introCam.dir + 180);
+      const ge = map.queryTerrainElevation(eye) ?? g;
+      map.jumpTo(map.calculateCameraOptionsFromTo(new maplibregl.LngLat(eye[0], eye[1]), Math.max(g, ge) + 140,
+        new maplibregl.LngLat(o[0], o[1]), g - 20));
+    };
+    map.once('load', () => { frame(); setTimeout(fly, 3400); }); // hold the close-up for a moment first
+    setTimeout(fly, 9000); // don't wait forever on a slow connection
     intro.addEventListener('click', () => { endIntro(); if (!flying) fly(); });
   } else {
     intro.remove();
