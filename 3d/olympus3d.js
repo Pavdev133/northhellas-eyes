@@ -129,14 +129,11 @@
         { id: 'hill', type: 'hillshade', source: 'hill', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#0b1630', 'hillshade-highlight-color': 'rgba(255,255,255,0.15)' } },
         { id: 'cones', type: 'fill', source: 'cones', paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#4eabe8'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'on'], false], 0.26, 0.12] } },
         { id: 'cones-line', type: 'line', source: 'cones', paint: { 'line-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#9fd3ff'], 'line-width': 1.2, 'line-opacity': 0.65 } },
-        // Snow on the high peaks, only when there really is snow (opacity set from the weather)
-        { id: 'snowcap', type: 'color-relief', source: 'hill', paint: { 'color-relief-opacity': 0,
-          'color-relief-color': ['interpolate', ['linear'], ['elevation'], 0, 'rgba(255,255,255,0)', 1500, 'rgba(255,255,255,0)', 1900, 'rgba(240,246,255,0.55)', 2400, 'rgba(250,252,255,0.85)'] } },
         // Night: street lights along every road, lit windows, glowing villages (all from OpenStreetMap, sharp at any zoom)
         { id: 'n-glow', type: 'circle', source: 'osm', 'source-layer': 'place', minzoom: 7,
           filter: ['match', ['get', 'class'], ['city', 'town', 'village', 'hamlet', 'suburb', 'neighbourhood'], true, false],
-          paint: { 'circle-color': '#ffb85c', 'circle-blur': 1, 'circle-opacity': 0, 'circle-pitch-alignment': 'map',
-            'circle-radius': ['interpolate', ['exponential', 1.6], ['zoom'], 7, ['match', ['get', 'class'], 'city', 22, 'town', 9, 3], 13, ['match', ['get', 'class'], 'city', 260, 'town', 110, 'village', 45, 22]] } },
+          paint: { 'circle-color': '#ffb85c', 'circle-blur': 1, 'circle-opacity': 0, 'circle-pitch-alignment': 'viewport',
+            'circle-radius': ['interpolate', ['linear'], ['zoom'], 7, ['match', ['get', 'class'], 'city', 20, 'town', 8, 3], 13, ['match', ['get', 'class'], 'city', 70, 'town', 45, 'village', 24, 12]] } },
         { id: 'n-roads-glow', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 8,
           filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary', 'minor', 'service', 'street'], true, false],
           layout: { 'line-join': 'round', 'line-cap': 'round' },
@@ -572,8 +569,6 @@
     el.hidden = !w;
     if (w) el.textContent = `${wxIcon(w.code, w.day)} ${deg(w.temp)}${w.wind ? ` · ${w.wind} km/h` : ''}`;
   }
-  function snowcap(on) { if (map.getLayer('snowcap')) map.setPaintProperty('snowcap', 'color-relief-opacity', on ? 1 : 0); }
-  if (params.get('snow') === '1') map.once('style.load', () => snowcap(true));
   async function loadWx() {
     const pts = [...CAMS.map((c) => c.ll), [MYTIKAS[1], MYTIKAS[0]]];
     try {
@@ -592,7 +587,6 @@
           const chip = $('#summitChip');
           chip.innerHTML = `⛰ Μύτικας τώρα: <b>${deg(w.temp)}</b> ${wxIcon(w.code, w.day)}${w.snow > 0 ? ` · ${fmt(w.snow)} εκ. χιόνι` : ''}`;
           chip.hidden = false;
-          snowcap(w.snow > 0 || params.get('snow') === '1');
         }
       });
       paintCardWx();
