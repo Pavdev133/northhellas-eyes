@@ -106,14 +106,43 @@
         dem: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 14, encoding: 'terrarium',
           attribution: 'Ανάγλυφο: <a href="https://registry.opendata.aws/terrain-tiles/">AWS Terrain Tiles</a> · Καιρός: <a href="https://open-meteo.com/">Open-Meteo</a>' },
         hill: { type: 'raster-dem', tiles: [dem], tileSize: 256, maxzoom: 13, encoding: 'terrarium' },
-        cones: { type: 'geojson', data: cones() }
+        cones: { type: 'geojson', data: cones() },
+        // OpenStreetMap vector tiles (OpenFreeMap, free, no key): village names, peaks, roads, buildings
+        osm: { type: 'vector', url: 'https://tiles.openfreemap.org/planet',
+          attribution: '<a href="https://openfreemap.org">OpenFreeMap</a> © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>' },
+        // City lights at night (NASA Black Marble, served by NASA GIBS, free, no key)
+        lights: { type: 'raster', tileSize: 256, maxzoom: 8,
+          tiles: ['https://gibs.earthdata.nasa.gov/wmts/epsg3857/best/VIIRS_Black_Marble/default/2016-01-01/GoogleMapsCompatible_Level8/{z}/{y}/{x}.png'],
+          attribution: 'Φώτα: NASA Black Marble' }
       },
+      glyphs: 'https://tiles.openfreemap.org/fonts/{fontstack}/{range}.pbf',
       layers: [
         { id: 'bg', type: 'background', paint: { 'background-color': '#22324f' } },
         { id: 'sat', type: 'raster', source: 'sat', paint: { 'raster-saturation': 0.08, 'raster-contrast': 0.06, 'raster-fade-duration': 200 } },
+        { id: 'lights', type: 'raster', source: 'lights', paint: { 'raster-opacity': 0, 'raster-fade-duration': 0, 'raster-contrast': 0.25 } },
         { id: 'hill', type: 'hillshade', source: 'hill', paint: { 'hillshade-exaggeration': 0.35, 'hillshade-shadow-color': '#0b1630', 'hillshade-highlight-color': 'rgba(255,255,255,0.15)' } },
         { id: 'cones', type: 'fill', source: 'cones', paint: { 'fill-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#4eabe8'], 'fill-opacity': ['case', ['boolean', ['feature-state', 'on'], false], 0.26, 0.12] } },
-        { id: 'cones-line', type: 'line', source: 'cones', paint: { 'line-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#9fd3ff'], 'line-width': 1.2, 'line-opacity': 0.65 } }
+        { id: 'cones-line', type: 'line', source: 'cones', paint: { 'line-color': ['case', ['boolean', ['feature-state', 'on'], false], '#ffb24a', '#9fd3ff'], 'line-width': 1.2, 'line-opacity': 0.65 } },
+        { id: 'roads', type: 'line', source: 'osm', 'source-layer': 'transportation', minzoom: 9,
+          filter: ['match', ['get', 'class'], ['motorway', 'trunk', 'primary', 'secondary', 'tertiary'], true, false],
+          layout: { 'line-join': 'round', 'line-cap': 'round' },
+          paint: { 'line-color': ['match', ['get', 'class'], ['motorway', 'trunk'], 'rgba(255,214,150,0.75)', 'rgba(255,240,215,0.5)'],
+            'line-width': ['interpolate', ['linear'], ['zoom'], 9, ['match', ['get', 'class'], ['motorway', 'trunk'], 1.4, 0.5], 14, ['match', ['get', 'class'], ['motorway', 'trunk'], 5, 2.2]] } },
+        { id: 'buildings', type: 'fill-extrusion', source: 'osm', 'source-layer': 'building', minzoom: 14,
+          paint: { 'fill-extrusion-color': '#e9dfcf', 'fill-extrusion-opacity': 0.88,
+            'fill-extrusion-height': ['coalesce', ['get', 'render_height'], 7], 'fill-extrusion-base': ['coalesce', ['get', 'render_min_height'], 0] } },
+        { id: 'peaks', type: 'symbol', source: 'osm', 'source-layer': 'mountain_peak', minzoom: 10,
+          filter: ['all', ['has', 'name'], ['>', ['coalesce', ['get', 'ele'], 0], 600]],
+          layout: { 'text-field': ['format', '▲ ', { 'text-color': '#ffb24a' }, ['coalesce', ['get', 'name:el'], ['get', 'name']], { 'font-scale': 1 }, '\n', {}, ['concat', ['to-string', ['get', 'ele']], ' μ'], { 'font-scale': 0.8 }],
+            'text-font': ['Noto Sans Bold'], 'text-size': 12, 'text-anchor': 'bottom', 'text-max-width': 9, 'symbol-sort-key': ['-', 0, ['coalesce', ['get', 'ele'], 0]] },
+          paint: { 'text-color': '#ffffff', 'text-halo-color': 'rgba(5,10,25,0.85)', 'text-halo-width': 1.6 } },
+        { id: 'places', type: 'symbol', source: 'osm', 'source-layer': 'place',
+          filter: ['match', ['get', 'class'], ['city', 'town', 'village'], true, false],
+          minzoom: 9.5,
+          layout: { 'text-field': ['coalesce', ['get', 'name:el'], ['get', 'name']], 'text-font': ['match', ['get', 'class'], 'village', ['literal', ['Noto Sans Regular']], ['literal', ['Noto Sans Bold']]],
+            'text-size': ['match', ['get', 'class'], 'city', 15, 'town', 13.5, 11.5], 'text-max-width': 8,
+            'symbol-sort-key': ['match', ['get', 'class'], 'city', 0, 'town', 1, 2], 'text-variable-anchor': ['top', 'bottom', 'left', 'right'], 'text-radial-offset': 0.4 },
+          paint: { 'text-color': ['match', ['get', 'class'], 'village', '#e8eefb', '#ffffff'], 'text-halo-color': 'rgba(5,10,25,0.85)', 'text-halo-width': 1.5 } }
       ],
       terrain: { source: 'dem', exaggeration: EXAG },
       sky: {
@@ -153,9 +182,12 @@
     { t: 'place place--town', ll: [25.4052, 41.1224], h: 'Κομοτηνή' }
   ].forEach((l) => {
     const el = document.createElement('div');
-    el.className = l.t; el.innerHTML = l.h;
+    el.className = l.t + (/sea/.test(l.t) || l.t === 'place' ? '' : ' far-only'); el.innerHTML = l.h;
     new maplibregl.Marker({ element: el, anchor: 'bottom', opacityWhenCovered: '0' }).setLngLat(l.ll).addTo(map);
   });
+  // Up close the OpenStreetMap names (every village and peak) take over from these hand-placed ones
+  const nearLabels = () => document.body.classList.toggle('is-near', map.getZoom() >= 9.6);
+  map.on('zoom', nearLabels); nearLabels();
 
   // ── Camera windows + strip ──
   const markers = {}, chips = {};
@@ -203,7 +235,7 @@
     CAMS.forEach((c) => { chips[c.id].hidden = !AREAS[k].ids.includes(c.id); });
     $('#strip').scrollTo({ left: 0 });
     if (fly) {
-      $('#card').hidden = true; live.stop(); unselect(); stopOrbit();
+      $('#card').hidden = true; live.stop(); unselect(); stopOrbit(); drone.stop();
       map.flyTo({ ...AREAS[k].view, duration: reduced ? 0 : 4500, curve: 1.5, essential: true });
       if (k === 'olympus') map.once('moveend', startOrbit);
     }
@@ -309,7 +341,7 @@
     cam = cam || camById(current);
     if (!cam || !hasDir(cam)) return;
     if (!tour) stopTour();
-    stopOrbit();
+    stopOrbit(); drone.stop();
     if (!document.body.classList.contains('is-real')) {
       saved = { center: map.getCenter(), zoom: map.getZoom(), pitch: map.getPitch(), bearing: map.getBearing() };
     }
@@ -448,6 +480,8 @@
       'sky-horizon-blend': 0.55, 'horizon-fog-blend': 0.6, 'fog-ground-blend': 0.25, 'atmosphere-blend': 0.6 });
     map.setPaintProperty('sat', 'raster-brightness-max', num('bright'));
     map.setPaintProperty('sat', 'raster-saturation', num('sat'));
+    // After dusk the towns light up: Black Marble city lights fade in as the Sun goes down
+    map.setPaintProperty('lights', 'raster-opacity', Math.max(0, Math.min(0.92, (-el - 3) / 9)));
     // Shadows fall away from the Sun: light comes from its real compass direction
     map.setPaintProperty('hill', 'hillshade-illumination-anchor', 'map');
     map.setPaintProperty('hill', 'hillshade-illumination-direction', sun.az);
@@ -671,7 +705,7 @@
           c.x += x; c.y += y; c.n++; seen.set(k, c);
         }
       }
-      const pts = [...seen.values()].sort((a, b) => b.n - a.n).map((c) => [
+      const pts = [...seen.values()].filter((c) => c.n >= 2).sort((a, b) => b.n - a.n).map((c) => [
         LI_BOX[0] + ((c.x / c.n) / width) * (LI_BOX[2] - LI_BOX[0]),
         LI_BOX[3] - ((c.y / c.n) / height) * (LI_BOX[3] - LI_BOX[1])
       ]);
@@ -734,6 +768,89 @@
     map.getCanvas().addEventListener('touchstart', () => { if (on) stop(); }, { passive: true });
   })();
 
+  // ── 🚁 Drone: a slow circle around Mytikas, rising and falling, always looking at the summit ──
+  const drone = (() => {
+    const btn = $('#tDrone');
+    let raf = 0, on = false;
+    function frame(t0, a0) {
+      return (now) => {
+        if (!on) return;
+        const t = (now - t0) / 1000;
+        const top = map.queryTerrainElevation(MYTIKAS) ?? 2918 * EXAG;
+        const eye = dest(MYTIKAS, 6.5 + 1.8 * Math.sin(t / 11), a0 + t * 5);
+        const opts = map.calculateCameraOptionsFromTo(new maplibregl.LngLat(eye[0], eye[1]), top + 700 + 450 * Math.sin(t / 8),
+          new maplibregl.LngLat(MYTIKAS[0], MYTIKAS[1]), top - 500);
+        map.jumpTo(opts);
+        raf = requestAnimationFrame(frame(t0, a0));
+      };
+    }
+    function start() {
+      stopOrbit(); stopTour();
+      if (inReal) leave();
+      $('#card').hidden = true; live.stop(); unselect();
+      on = true; btn.classList.add('is-on'); btn.setAttribute('aria-pressed', 'true');
+      const a0 = (map.getBearing() + 180) % 360; // start from where we stand
+      const top = map.queryTerrainElevation(MYTIKAS) ?? 2918 * EXAG;
+      const eye = dest(MYTIKAS, 6.5, a0);
+      const first = map.calculateCameraOptionsFromTo(new maplibregl.LngLat(eye[0], eye[1]), top + 700,
+        new maplibregl.LngLat(MYTIKAS[0], MYTIKAS[1]), top - 500);
+      map.flyTo({ ...first, duration: reduced ? 0 : 3500, essential: true });
+      map.once('moveend', () => { if (on) raf = requestAnimationFrame(frame(performance.now(), a0)); });
+    }
+    function stop() { if (!on) return; on = false; cancelAnimationFrame(raf); btn.classList.remove('is-on'); btn.setAttribute('aria-pressed', 'false'); }
+    btn.addEventListener('click', () => (on ? stop() : start()));
+    ['mousedown', 'touchstart', 'wheel'].forEach((ev) => map.getCanvas().addEventListener(ev, stop, { passive: true }));
+    return { stop };
+  })();
+
+  // ── 📸 Postcard: the current 3D view as a picture with the logo, place, weather and date, ready to share ──
+  (() => {
+    const btn = $('#tShot');
+    const logo = new Image(); logo.src = '/img/logo-256.png';
+    btn.addEventListener('click', () => {
+      btn.disabled = true;
+      map.once('render', () => {
+        let out;
+        try {
+          const src = map.getCanvas();
+          const W = src.width, H = src.height, k = W / innerWidth;
+          out = document.createElement('canvas'); out.width = W; out.height = H;
+          const c = out.getContext('2d');
+          c.drawImage(src, 0, 0);
+          const g = c.createLinearGradient(0, H * 0.62, 0, H);
+          g.addColorStop(0, 'rgba(7,13,26,0)'); g.addColorStop(1, 'rgba(7,13,26,0.88)');
+          c.fillStyle = g; c.fillRect(0, H * 0.62, W, H * 0.38);
+          const cam = current && camById(current);
+          const w = current && wx[current];
+          const pad = 18 * k;
+          if (logo.complete) c.drawImage(logo, pad, H - pad - 64 * k, 64 * k, 64 * k);
+          c.fillStyle = '#fff'; c.textBaseline = 'alphabetic';
+          c.font = `600 ${22 * k}px 'Noto Serif Display', Georgia, serif`;
+          c.fillText(cam ? cam.name.el : AREAS[area].name, pad + 76 * k, H - pad - 36 * k);
+          c.font = `500 ${13 * k}px Commissioner, system-ui, sans-serif`;
+          c.fillStyle = '#ffb24a';
+          const when = new Date().toLocaleString('el-GR', { day: 'numeric', month: 'long', hour: '2-digit', minute: '2-digit', hour12: false });
+          c.fillText(`${w ? `${deg(w.temp)} · ` : ''}${when} · northellaseyes.gr/3d`, pad + 76 * k, H - pad - 14 * k);
+          c.fillStyle = 'rgba(255,255,255,.75)'; c.textAlign = 'right';
+          c.font = `600 ${12 * k}px Commissioner, system-ui, sans-serif`;
+          c.fillText('NORTHELLAS.EYES · 3D', W - pad, pad + 12 * k);
+        } catch { btn.disabled = false; return; }
+        out.toBlob(async (blob) => {
+          btn.disabled = false;
+          if (!blob) return;
+          const file = new File([blob], 'northellaseyes-3d.jpg', { type: 'image/jpeg' });
+          try {
+            if (navigator.canShare && navigator.canShare({ files: [file] })) { await navigator.share({ files: [file], title: 'Northellas.eyes 3D' }); return; }
+          } catch { return; }
+          const a = document.createElement('a');
+          a.href = URL.createObjectURL(blob); a.download = file.name; a.click();
+          setTimeout(() => URL.revokeObjectURL(a.href), 5000);
+        }, 'image/jpeg', 0.9);
+      });
+      map.triggerRepaint();
+    });
+  })();
+
   // ── Gentle orbit around Olympus until the visitor touches the map ──
   let orbiting = false, raf = 0;
   function orbit() {
@@ -765,7 +882,7 @@
     }
   }
   function startTour() {
-    stopOrbit(); touring = true; tourI = 0; tourBtn.setAttribute('aria-pressed', 'true');
+    stopOrbit(); drone.stop(); touring = true; tourI = 0; tourBtn.setAttribute('aria-pressed', 'true');
     tourBtn.querySelector('.ico').textContent = '❚❚'; tourBtn.querySelector('.lbl').textContent = 'Παύση';
     $('#realTour').hidden = false;
     step();

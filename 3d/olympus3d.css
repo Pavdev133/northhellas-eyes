@@ -231,3 +231,7 @@ body.is-intro .areas, body.is-real .areas { opacity: 0; pointer-events: none; }
 body.is-thunder #map::after { animation: thunder .45s ease-out; }
 @keyframes thunder { 0% { background: rgba(200,220,255,0); } 10% { background: rgba(200,220,255,.22); } 25% { background: rgba(200,220,255,.04); } 35% { background: rgba(200,220,255,.14); } 100% { background: rgba(200,220,255,0); } }
 @media (prefers-reduced-motion: reduce) { .bolt.is-flash svg { animation-duration: 1.5s; } body.is-thunder #map::after { animation: none; } }
+
+body.is-near .far-only { visibility: hidden; }
+#tDrone.is-on { border-color: var(--dawn); background: rgba(255,178,74,.3); color: #fff; }
+.tool:disabled { opacity: .5; }
