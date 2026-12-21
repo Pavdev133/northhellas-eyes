@@ -17,8 +17,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .intro {
   position: fixed; inset: 0; z-index: 20; display: flex; flex-direction: column; align-items: center; justify-content: center;
   text-align: center; padding: 24px; cursor: pointer;
-  background: linear-gradient(rgba(7,13,26,.35), rgba(7,13,26,0) 30%, rgba(7,13,26,0) 50%, rgba(7,13,26,.8) 85%);
-  justify-content: flex-end; padding-bottom: calc(15vh + env(safe-area-inset-bottom));
+  background: radial-gradient(ellipse at center, rgba(7,13,26,.2), rgba(7,13,26,.8));
   transition: opacity 1.4s ease, visibility 0s linear 1.4s;
 }
 .intro.is-gone { opacity: 0; visibility: hidden; pointer-events: none; }
@@ -26,7 +25,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .intro__title { margin: 0; font: 600 clamp(44px, 13vw, 130px)/1 var(--display); letter-spacing: .1em; margin-right: -.1em; text-shadow: 0 8px 40px rgba(0,0,0,.6); opacity: 0; animation: rise 1.4s .6s var(--ease) forwards; }
 .intro__sub { margin: 10px 0 0; font-size: clamp(14px, 4vw, 19px); color: #dbe5f7; text-shadow: 0 2px 10px #000; opacity: 0; animation: rise 1s 1.3s var(--ease) forwards; }
 .intro__sub b { color: var(--dawn); }
-.intro__skip { position: absolute; bottom: calc(8vh + 10px + env(safe-area-inset-bottom)); margin: 0; font-size: 12px; color: var(--mist); opacity: 0; animation: rise 1s 2.4s forwards; }
+.intro__skip { position: absolute; bottom: calc(28px + env(safe-area-inset-bottom)); margin: 0; font-size: 12px; color: var(--mist); opacity: 0; animation: rise 1s 2.4s forwards; }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } to { opacity: 1; transform: none; } }
 
 /* ── Top bar ── */
@@ -158,7 +157,7 @@ html.night .cm__win { box-shadow: 0 0 22px rgba(255, 214, 150, .45), 0 6px 18px 
 .maplibregl-ctrl-attrib { font-size: 10px; }
 .top, .chips, .strip, .card, .maplibregl-control-container, .maplibregl-marker { transition: opacity .8s; }
 body.is-intro .top, body.is-intro .chips, body.is-intro .strip, body.is-intro .maplibregl-control-container { opacity: 0; }
-body.is-intro .maplibregl-marker:not(.is-intro-cam) { visibility: hidden; }
+body.is-intro .maplibregl-marker { visibility: hidden; }
 body.is-real .top, body.is-real .chips, body.is-real .strip, body.is-real .card, body.is-real .maplibregl-control-container { opacity: 0; pointer-events: none; }
 body.is-real .maplibregl-marker { visibility: hidden; }
 body.is-real #fx { z-index: 11; }
@@ -236,14 +235,3 @@ body.is-thunder #map::after { animation: thunder .45s ease-out; }
 body.is-near .far-only { visibility: hidden; }
 #tDrone.is-on { border-color: var(--dawn); background: rgba(255,178,74,.3); color: #fff; }
 .tool:disabled { opacity: .5; }
-
-/* Northellas.eyes sticker on the camera window, like the real sticker on the cameras */
-.cm__sticker { position: absolute; z-index: 2; right: -12px; bottom: 10px; width: 34px; height: 34px; border-radius: 50%; border: 2px solid #fff;
-  box-shadow: 0 3px 10px rgba(0,0,0,.5); transform: rotate(-12deg) scale(.6); opacity: 0; transition: opacity .3s, transform .35s var(--ease); pointer-events: none; }
-.cm.is-on .cm__sticker { opacity: 1; transform: rotate(-12deg) scale(1); }
-.cm.is-intro-cam .cm__win { width: min(300px, 74vw); }
-.cm.is-intro-cam .cm__sticker { width: 48px; height: 48px; right: -16px; }
-/* cinematic bars during the opening */
-body.is-intro::before, body.is-intro::after { content: ''; position: fixed; left: 0; right: 0; z-index: 19; height: 7vh; background: #000; pointer-events: none; }
-body.is-intro::before { top: 0; } body.is-intro::after { bottom: 0; }
-.cm.is-intro-cam .cm__win { margin-left: 0 !important; }

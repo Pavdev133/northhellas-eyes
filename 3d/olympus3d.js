@@ -86,12 +86,6 @@
   const dem = 'https://s3.amazonaws.com/elevation-tiles-prod/terrarium/{z}/{x}/{y}.png';
   const HOME = { center: [22.42, 40.12], zoom: small ? 9.9 : 10.7, pitch: 70, bearing: 250 };
   AREAS.olympus.view = HOME;
-  // The opening shot: right behind the Litochoro camera, its window big with the Northellas.eyes sticker, Olympus behind it
-  const INTRO_CAM = 'litochoro';
-  const introCam = (window.NHE_CAMS || []).find((c) => c.id === INTRO_CAM);
-  const INTRO_VIEW = introCam
-    ? { center: dest([introCam.ll[1], introCam.ll[0]], 0.3, introCam.dir + 180), zoom: small ? 14.6 : 15.2, pitch: 66, bearing: introCam.dir }
-    : { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 };
   AREAS.west.view = { center: [21.45, 40.62], zoom: small ? 8.1 : 8.8, pitch: 60, bearing: 300 };
   AREAS.thess.view = { center: [23.3, 40.55], zoom: small ? 7.8 : 8.5, pitch: 55, bearing: 340 };
   AREAS.thrace.view = { center: [26.08, 41.2], zoom: small ? 7.8 : 8.4, pitch: 50, bearing: 0 };
@@ -100,7 +94,7 @@
   const withIntro = !reduced && !deepLink && params.get('intro') !== '0';
   const map = new maplibregl.Map({
     container: 'map',
-    ...(withIntro ? INTRO_VIEW : HOME),
+    ...(withIntro ? { center: [22.8, 40.4], zoom: 7.4, pitch: 0, bearing: 0 } : HOME),
     maxPitch: 85, minZoom: 6, maxZoom: 16.5,
     maxBounds: [[19.6, 38.4], [27.8, 42.6]],
     attributionControl: false,
@@ -229,7 +223,6 @@
     el.innerHTML = `<span class="cm__stem"></span><span class="cm__dot"></span>
       <button class="cm__win" type="button" style="margin-left:${NUDGE[cam.id] || 0}px" aria-label="${cam.name.el}">
         <span class="cm__pic"><img alt="" loading="lazy"></span><i class="cm__live"></i><b class="cm__t"></b><span class="cm__tag">ΤΩΡΑ</span>
-        <img class="cm__sticker" src="/img/logo-128.webp" alt="" width="40" height="40" loading="lazy">
         <span class="cm__name">${cam.name.el.split(' – ')[0]}</span></button>`;
     const img = el.querySelector('img');
     setPic(img, cam); pics.push([img, cam]);
@@ -945,40 +938,15 @@
   }
   if (withIntro) {
     document.body.classList.add('is-intro');
-    // The opening camera: big window, sticker, live picture if it plays
-    const ic = markers[INTRO_CAM];
-    if (ic) {
-      ic.el.classList.add('is-on', 'is-intro-cam');
-      ic.m.setOpacity('1', '1');
-      live.start(camById(INTRO_CAM));
-      mountInWindow(INTRO_CAM);
-    }
     let flying = false;
     const fly = () => {
       if (flying) return; flying = true;
-      // pull back from the camera, up over Litochoro, until all of Olympus is in view
-      map.flyTo({ ...HOME, duration: reduced ? 0 : 11000, curve: 1.15, essential: true });
-      setTimeout(endIntro, 3600);
-      map.once('moveend', () => {
-        endIntro();
-        if (ic && !current) { ic.el.classList.remove('is-on', 'is-live'); live.stop(); }
-        if (ic) { ic.el.classList.remove('is-intro-cam'); ic.m.setOpacity('1', '0.35'); }
-        startOrbit();
-      });
+      map.flyTo({ ...HOME, duration: 9000, curve: 1.3, essential: true });
+      setTimeout(endIntro, 3200);
+      map.once('moveend', () => { endIntro(); startOrbit(); });
     };
-    // Once the ground is known, stand 500 m behind the camera, a little above it, looking where it looks
-    const frame = () => {
-      if (!introCam || flying) return;
-      const o = [introCam.ll[1], introCam.ll[0]];
-      const g = map.queryTerrainElevation(o);
-      if (g == null) return;
-      const eye = dest(o, 0.5, introCam.dir + 180);
-      const ge = map.queryTerrainElevation(eye) ?? g;
-      map.jumpTo(map.calculateCameraOptionsFromTo(new maplibregl.LngLat(eye[0], eye[1]), Math.max(g, ge) + 140,
-        new maplibregl.LngLat(o[0], o[1]), g - 20));
-    };
-    map.once('load', () => { frame(); setTimeout(fly, 3400); }); // hold the close-up for a moment first
-    setTimeout(fly, 9000); // don't wait forever on a slow connection
+    map.once('load', () => setTimeout(fly, 900));
+    setTimeout(fly, 4000); // don't wait forever on a slow connection
     intro.addEventListener('click', () => { endIntro(); if (!flying) fly(); });
   } else {
     intro.remove();
