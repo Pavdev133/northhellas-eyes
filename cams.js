@@ -53,7 +53,7 @@ window.NHE_CAMS = [
   },
   {
     id: 'kastorialake', fc: 'Qk0F', region: 'west', ll: [40.5125, 21.279], hls: 'https://mediawp.alphastream.eu/kastoria/kastoria/playlist.m3u8',
-    windy: 1760738363, meteo: 'kastoria', alt: 642,
+    windy: 1760738363, meteo: 'kastoria', dir: 265, alt: 642,
     name: { el: 'Λίμνη Καστοριάς', en: 'Lake Kastoria' },
     area: { el: 'Καστοριά', en: 'Kastoria' },
     view: {
@@ -246,7 +246,7 @@ window.NHE_CAMS = [
   },
   {
     id: 'litochoroplateia', fc: 'c7gj', region: 'central', ll: [40.1036, 22.5040], hls: 'https://mediawp.alphastream.eu/litoxoro/litoxoro/playlist.m3u8',
-    windy: 1793920247, alt: 300, pop: [6664, 2021],
+    windy: 1793920247, dir: 75, alt: 300, pop: [6664, 2021],
     name: { el: 'Πλατεία Λιτοχώρου', en: 'Litochoro Square' },
     area: { el: 'Πιερία', en: 'Pieria' },
     view: {

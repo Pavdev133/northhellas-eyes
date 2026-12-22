@@ -115,7 +115,7 @@
       'v.noimg': 'Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.',
       'v.meteo': 'Ζωντανή ροή στο meteolive.gr', 'v.windy': 'Ιστορικό στο Windy', 'v.blog': 'Παλιά σελίδα',
       'v.host': 'Φιλοξενία', 'hc.label': 'Φιλοξενία κάμερας', 'hc.tel': 'Τηλέφωνο', 'hc.dir': 'Οδηγίες', 'hc.site': 'Κράτηση / Site', 'hc.web': 'Site', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Κράτηση', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
-      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
+      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'moon.rise': 'ανατολή φεγγαριού', 'moon.set': 'δύση φεγγαριού', 'moon.riseTitle': 'Ώρα και μοίρες (πυξίδα) που ανατέλλει και δύει σήμερα το φεγγάρι', 'f.range': 'εύρος', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
       'f.dir': 'κατεύθυνση', 'f.alt': 'υψόμετρο', 'f.pop': 'κάτοικοι', 'f.region': 'περιοχή',
       'card.live': 'LIVE', 'card.snap': 'ΕΙΚΟΝΑ', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'ΖΩΝΤΑΝΑ',
       'wx.title': 'Καιρός τώρα', 'wx.hum': 'υγρασία', 'wx.wind': 'άνεμος', 'wx.rain': 'βροχή σήμερα', 'wx.feels': 'αίσθηση',
@@ -237,7 +237,7 @@
       'v.noimg': 'The image isn’t available right now.',
       'v.meteo': 'Live stream on meteolive.gr', 'v.windy': 'History on Windy', 'v.blog': 'Old page',
       'v.host': 'Hosted by', 'hc.label': 'Camera hosted by', 'hc.tel': 'Call', 'hc.dir': 'Directions', 'hc.site': 'Book / Website', 'hc.web': 'Website', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Book', 'v.share': 'Link copied', 'v.retry': 'Retry',
-      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
+      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'moon.rise': 'moonrise', 'moon.set': 'moonset', 'moon.riseTitle': 'Time and compass bearing of today\'s moonrise and moonset', 'f.range': 'view', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
       'f.dir': 'direction', 'f.alt': 'altitude', 'f.pop': 'residents', 'f.region': 'region',
       'card.live': 'LIVE', 'card.snap': 'IMAGE', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'LIVE',
       'wx.title': 'Weather now', 'wx.hum': 'humidity', 'wx.wind': 'wind', 'wx.rain': 'rain today', 'wx.feels': 'feels like',
@@ -667,11 +667,36 @@
     const icon = (k) => `<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true">${k === 'gold'
       ? '<circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/>'
       : `<path d="M12 ${k === 'rise' ? '13V4m-3.5 3.5L12 4l3.5 3.5' : '4v9m-3.5-3.5L12 13l3.5-3.5'}"/><path d="M5.6 15.6 4 14M18.4 15.6 20 14M2.5 19.5h19M7 19.5a5 5 0 0 1 10 0"/>`}</svg>`;
-    const cell = (k, time, label, cls = '') => `<div class="sunrow__c ${cls}">${icon(k)}<b>${time}</b><span>${label}</span></div>`;
+    const cell = (k, time, label, cls = '', extra = '') => `<div class="sunrow__c ${cls}">${icon(k)}<b>${time}</b><span>${label}</span>${extra}</div>`;
     box.title = t('sun.title');
     box.innerHTML = cell('rise', s.sunrise ? hm.format(s.sunrise) : '–', t('sun.rise'))
       + cell('set', s.sunset ? hm.format(s.sunset) : '–', t('sun.set'))
-      + cell('gold', g ? `${hm.format(g[0])}–${hm.format(g[1])}` : '–', s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` · ${t('sun.tomorrow')}` : ''), 'sunrow__c--gold' + (s.golden ? ' is-now' : ''));
+      + cell('gold', g ? `${hm.format(g[0])}–${hm.format(g[1])}` : '–', s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` · ${t('sun.tomorrow')}` : ''), 'sunrow__c--gold' + (s.golden ? ' is-now' : ''),
+        // compass degrees where the Sun rises and sets today, in small letters (asked by the network)
+        s.riseAz != null && s.setAz != null ? `<small class="sunrow__deg">${t('sun.rise')} ${Math.round(s.riseAz)}°<br>${t('sun.set')} ${Math.round(s.setAz)}°</small>` : '');
+    box.hidden = false;
+    paintViewerMoon();
+  }
+
+  // Moonrise / moonset time and compass degrees for the open camera (moon.js, computed locally).
+  function paintViewerMoon() {
+    const box = $('#vMoon');
+    const MOON = window.NHE_MOON;
+    const cam = current;
+    if (!box) return;
+    if (!MOON || !MOON.moonDay || !cam || !cam.ll) { box.hidden = true; return; }
+    const now = new Date();
+    // local (Athens) midnight of today
+    const ath = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' }));
+    const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+    const off = ath - utc;
+    const day0 = new Date(Math.floor((now.getTime() + off) / 864e5) * 864e5 - off);
+    const m = MOON.moonDay(cam.ll[0], cam.ll[1], day0);
+    const hm = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false });
+    const icon = (up) => `<svg class="sunrow__i sunrow__i--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a6 6 0 1 0 4 9.6A6.5 6.5 0 0 1 15.5 4.5z"/><path d="M${up ? '5 21V16m-2 2 2-2 2 2' : '5 16v5m-2-2 2 2 2-2'}"/></svg>`;
+    const cell = (e, up) => `<div class="sunrow__c">${icon(up)}<b>${e ? hm.format(e.date) : '–'}</b><span>${t(up ? 'moon.rise' : 'moon.set')}</span>${e ? `<small class="sunrow__deg">${Math.round(e.az)}° ${dirName(e.az)}</small>` : ''}</div>`;
+    box.title = t('moon.riseTitle');
+    box.innerHTML = cell(m.rise, true) + cell(m.set, false);
     box.hidden = false;
   }
 
@@ -938,7 +963,9 @@
     facts.innerHTML = '';
     const fact = (html, cls = '') => { const d = document.createElement('div'); d.className = 'fact ' + cls; d.innerHTML = html; facts.appendChild(d); };
     if (cam.dir != null) {
-      fact(`<div class="dial"><i class="needle"></i></div><b>${dirName(cam.dir)} · ${cam.dir}°</b><span>${t('f.dir')}</span>`, 'fact--compass');
+      // each camera sees about 100°: its bearing ±50°
+      const r0 = (cam.dir + 310) % 360, r1 = (cam.dir + 50) % 360;
+      fact(`<div class="dial" style="--dir:${cam.dir}deg"><i class="needle"></i></div><b>${dirName(cam.dir)} · ${cam.dir}°</b><span>${t('f.dir')}</span><small class="fact__sub">${t('f.range')} ${r0}°–${r1}°</small>`, 'fact--compass');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const n = $('.needle', facts);
         if (n) n.style.transform = `rotate(${cam.dir}deg)`;
