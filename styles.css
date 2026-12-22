@@ -363,6 +363,13 @@ html[lang="el"] .lang [data-l="el"], html[lang="en"] .lang [data-l="en"] { backg
 .sunrow__c--gold b { font-size: .9rem; color: #ffd08a; }
 .sunrow__c--gold.is-now { border-color: var(--dawn); box-shadow: 0 0 18px rgba(255, 178, 74, .35); }
 .sunrow__c--gold.is-now span { color: var(--dawn); font-weight: 700; }
+.sunrow__deg { display: block; font-size: .64rem; color: var(--mist); margin-top: 3px; opacity: .85; font-variant-numeric: tabular-nums; }
+.sunrow { grid-template-columns: repeat(2, 1fr); }
+.sunrow__c--sun { background: linear-gradient(160deg, rgba(255, 178, 74, .12), rgba(255, 122, 61, .06)); border-color: rgba(255, 178, 74, .3); }
+.sunrow__c--sun.is-now { border-color: var(--dawn); box-shadow: 0 0 18px rgba(255, 178, 74, .35); }
+.sunrow__gold i { font-style: normal; white-space: nowrap; }
+.sunrow__gold { display: block; font-style: normal; font-size: .72rem; font-weight: 700; color: #ffd08a; margin-top: 4px; font-variant-numeric: tabular-nums; }
+.sunrow__i--moon { stroke: #cfdcff; }
 .facts--4 { grid-template-columns: repeat(2, 1fr) !important; }
 .fact--wx .wxi { display: block; width: 30px; height: 30px; margin: 0 auto 6px; }
 .wxi { fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
@@ -708,6 +715,8 @@ a.cammap__msg { color: var(--glacier); }
 .fact b { display: block; font: 700 1.02rem var(--ui); font-variant-numeric: tabular-nums; }
 .fact span { display: block; font-size: .72rem; color: var(--mist); margin-top: 2px; }
 .fact--compass .dial { position: relative; width: 44px; height: 44px; margin: 0 auto 4px; border-radius: 50%; border: 1px solid rgba(255, 255, 255, .25); }
+.fact--compass .dial::after { content: ''; position: absolute; inset: 3px; border-radius: 50%; background: conic-gradient(from calc(var(--dir, 0deg) - 50deg), rgba(255, 178, 74, .32) 0 100deg, transparent 100deg); }
+.fact__sub { display: block; font-size: .64rem; color: var(--mist); margin-top: 2px; opacity: .85; font-variant-numeric: tabular-nums; }
 .fact--compass .dial::before { content: 'N'; position: absolute; top: -1px; left: 50%; transform: translateX(-50%); font-size: .56rem; font-weight: 700; color: var(--mist); }
 .fact--compass .needle { position: absolute; left: 50%; top: 50%; width: 6px; height: 32px; margin: -16px 0 0 -3px; background: linear-gradient(var(--ember) 50%, #dfe7f7 50%); clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%); transform: rotate(-200deg); transition: transform 1.4s cubic-bezier(.3, 1.6, .5, 1); }
 .wx { margin-bottom: 18px; }
