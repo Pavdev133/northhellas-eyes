@@ -364,7 +364,11 @@ html[lang="el"] .lang [data-l="el"], html[lang="en"] .lang [data-l="en"] { backg
 .sunrow__c--gold.is-now { border-color: var(--dawn); box-shadow: 0 0 18px rgba(255, 178, 74, .35); }
 .sunrow__c--gold.is-now span { color: var(--dawn); font-weight: 700; }
 .sunrow__deg { display: block; font-size: .64rem; color: var(--mist); margin-top: 3px; opacity: .85; font-variant-numeric: tabular-nums; }
-.sunrow--moon { grid-template-columns: repeat(2, 1fr); }
+.sunrow { grid-template-columns: repeat(2, 1fr); }
+.sunrow__c--sun { background: linear-gradient(160deg, rgba(255, 178, 74, .12), rgba(255, 122, 61, .06)); border-color: rgba(255, 178, 74, .3); }
+.sunrow__c--sun.is-now { border-color: var(--dawn); box-shadow: 0 0 18px rgba(255, 178, 74, .35); }
+.sunrow__gold i { font-style: normal; white-space: nowrap; }
+.sunrow__gold { display: block; font-style: normal; font-size: .72rem; font-weight: 700; color: #ffd08a; margin-top: 4px; font-variant-numeric: tabular-nums; }
 .sunrow__i--moon { stroke: #cfdcff; }
 .facts--4 { grid-template-columns: repeat(2, 1fr) !important; }
 .fact--wx .wxi { display: block; width: 30px; height: 30px; margin: 0 auto 6px; }

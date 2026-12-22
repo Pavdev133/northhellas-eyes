@@ -115,7 +115,7 @@
       'v.noimg': 'Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.',
       'v.meteo': 'Ζωντανή ροή στο meteolive.gr', 'v.windy': 'Ιστορικό στο Windy', 'v.blog': 'Παλιά σελίδα',
       'v.host': 'Φιλοξενία', 'hc.label': 'Φιλοξενία κάμερας', 'hc.tel': 'Τηλέφωνο', 'hc.dir': 'Οδηγίες', 'hc.site': 'Κράτηση / Site', 'hc.web': 'Site', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Κράτηση', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
-      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'moon.rise': 'ανατολή φεγγαριού', 'moon.set': 'δύση φεγγαριού', 'moon.riseTitle': 'Ώρα και μοίρες (πυξίδα) που ανατέλλει και δύει σήμερα το φεγγάρι', 'f.range': 'εύρος', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
+      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'moon.name': 'φεγγάρι: ανατολή – δύση', 'moon.riseTitle': 'Ώρα και μοίρες (πυξίδα) που ανατέλλει και δύει σήμερα το φεγγάρι', 'f.range': 'εύρος', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
       'f.dir': 'κατεύθυνση', 'f.alt': 'υψόμετρο', 'f.pop': 'κάτοικοι', 'f.region': 'περιοχή',
       'card.live': 'LIVE', 'card.snap': 'ΕΙΚΟΝΑ', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'ΖΩΝΤΑΝΑ',
       'wx.title': 'Καιρός τώρα', 'wx.hum': 'υγρασία', 'wx.wind': 'άνεμος', 'wx.rain': 'βροχή σήμερα', 'wx.feels': 'αίσθηση',
@@ -237,7 +237,7 @@
       'v.noimg': 'The image isn’t available right now.',
       'v.meteo': 'Live stream on meteolive.gr', 'v.windy': 'History on Windy', 'v.blog': 'Old page',
       'v.host': 'Hosted by', 'hc.label': 'Camera hosted by', 'hc.tel': 'Call', 'hc.dir': 'Directions', 'hc.site': 'Book / Website', 'hc.web': 'Website', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Book', 'v.share': 'Link copied', 'v.retry': 'Retry',
-      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'moon.rise': 'moonrise', 'moon.set': 'moonset', 'moon.riseTitle': 'Time and compass bearing of today\'s moonrise and moonset', 'f.range': 'view', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
+      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'moon.name': 'moon: rise – set', 'moon.riseTitle': 'Time and compass bearing of today\'s moonrise and moonset', 'f.range': 'view', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
       'f.dir': 'direction', 'f.alt': 'altitude', 'f.pop': 'residents', 'f.region': 'region',
       'card.live': 'LIVE', 'card.snap': 'IMAGE', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'LIVE',
       'wx.title': 'Weather now', 'wx.hum': 'humidity', 'wx.wind': 'wind', 'wx.rain': 'rain today', 'wx.feels': 'feels like',
@@ -650,53 +650,40 @@
     box.innerHTML = `${wxIcon(w.kind)}<b>${deg(w.temp, w.station ? 1 : 0)}</b><span>${t('wx.' + w.kind)} · ${wind}</span>`;
   }
 
-  // Sunrise, sunset and golden hour for the open camera (sun.js, computed locally).
+  // One box for the Sun (sunrise–sunset, golden hour, compass degrees) and one for the Moon
+  // (moonrise / moonset time and degrees), both computed locally by sun.js / moon.js.
   function paintViewerSun() {
     const box = $('#vSun');
     const SUN = window.NHE_SUN;
+    const MOON = window.NHE_MOON;
     const cam = current;
     if (!box) return;
     if (!SUN || !cam || !cam.ll) { box.hidden = true; return; }
     const now = new Date();
     const hm = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false });
+    const f = (d) => (d ? hm.format(d) : '–');
     const s = SUN.sunDay(cam.ll[0], cam.ll[1], now);
     // the golden hour that is on now or comes next (tomorrow morning after the evening one)
     let g = [s.morning, s.evening].find((r) => r && r[1] > now);
     let tomorrow = false;
     if (!g) { const n = SUN.sunDay(cam.ll[0], cam.ll[1], new Date(now.getTime() + 864e5)); g = n.morning; tomorrow = true; }
-    const icon = (k) => `<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true">${k === 'gold'
-      ? '<circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/>'
-      : `<path d="M12 ${k === 'rise' ? '13V4m-3.5 3.5L12 4l3.5 3.5' : '4v9m-3.5-3.5L12 13l3.5-3.5'}"/><path d="M5.6 15.6 4 14M18.4 15.6 20 14M2.5 19.5h19M7 19.5a5 5 0 0 1 10 0"/>`}</svg>`;
-    const cell = (k, time, label, cls = '', extra = '') => `<div class="sunrow__c ${cls}">${icon(k)}<b>${time}</b><span>${label}</span>${extra}</div>`;
-    box.title = t('sun.title');
-    box.innerHTML = cell('rise', s.sunrise ? hm.format(s.sunrise) : '–', t('sun.rise'))
-      + cell('set', s.sunset ? hm.format(s.sunset) : '–', t('sun.set'))
-      + cell('gold', g ? `${hm.format(g[0])}–${hm.format(g[1])}` : '–', s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` · ${t('sun.tomorrow')}` : ''), 'sunrow__c--gold' + (s.golden ? ' is-now' : ''),
-        // compass degrees where the Sun rises and sets today, in small letters (asked by the network)
-        s.riseAz != null && s.setAz != null ? `<small class="sunrow__deg">${t('sun.rise')} ${Math.round(s.riseAz)}°<br>${t('sun.set')} ${Math.round(s.setAz)}°</small>` : '');
-    box.hidden = false;
-    paintViewerMoon();
-  }
-
-  // Moonrise / moonset time and compass degrees for the open camera (moon.js, computed locally).
-  function paintViewerMoon() {
-    const box = $('#vMoon');
-    const MOON = window.NHE_MOON;
-    const cam = current;
-    if (!box) return;
-    if (!MOON || !MOON.moonDay || !cam || !cam.ll) { box.hidden = true; return; }
-    const now = new Date();
-    // local (Athens) midnight of today
-    const ath = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' }));
-    const utc = new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
-    const off = ath - utc;
-    const day0 = new Date(Math.floor((now.getTime() + off) / 864e5) * 864e5 - off);
-    const m = MOON.moonDay(cam.ll[0], cam.ll[1], day0);
-    const hm = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false });
-    const icon = (up) => `<svg class="sunrow__i sunrow__i--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M15.5 4.5a6 6 0 1 0 4 9.6A6.5 6.5 0 0 1 15.5 4.5z"/><path d="M${up ? '5 21V16m-2 2 2-2 2 2' : '5 16v5m-2-2 2 2 2-2'}"/></svg>`;
-    const cell = (e, up) => `<div class="sunrow__c">${icon(up)}<b>${e ? hm.format(e.date) : '–'}</b><span>${t(up ? 'moon.rise' : 'moon.set')}</span>${e ? `<small class="sunrow__deg">${Math.round(e.az)}° ${dirName(e.az)}</small>` : ''}</div>`;
-    box.title = t('moon.riseTitle');
-    box.innerHTML = cell(m.rise, true) + cell(m.set, false);
+    const sunIcon = '<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/></svg>';
+    const moonIcon = '<svg class="sunrow__i sunrow__i--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4a7.5 7.5 0 1 0 6 11.6A8 8 0 0 1 14.5 4z"/></svg>';
+    const deg = (a) => (a != null ? `${Math.round(a)}°` : '–');
+    let html = `<div class="sunrow__c sunrow__c--sun${s.golden ? ' is-now' : ''}" title="${t('sun.title')}">${sunIcon}`
+      + `<b>${f(s.sunrise)}–${f(s.sunset)}</b><span>${t('sun.rise')} – ${t('sun.set')}</span>`
+      + `<em class="sunrow__gold">${s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` (${t('sun.tomorrow')})` : '')} <i>${g ? `${f(g[0])}–${f(g[1])}` : '–'}</i></em>`
+      + `<small class="sunrow__deg">${t('sun.rise')} ${deg(s.riseAz)} · ${t('sun.set')} ${deg(s.setAz)}</small></div>`;
+    if (MOON && MOON.moonDay) {
+      // local (Athens) midnight of today
+      const off = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' })) - new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+      const day0 = new Date(Math.floor((now.getTime() + off) / 864e5) * 864e5 - off);
+      const m = MOON.moonDay(cam.ll[0], cam.ll[1], day0);
+      html += `<div class="sunrow__c" title="${t('moon.riseTitle')}">${moonIcon}`
+        + `<b>↑${f(m.rise && m.rise.date)} ↓${f(m.set && m.set.date)}</b><span>${t('moon.name')}</span>`
+        + `<small class="sunrow__deg">${t('sun.rise')} ${deg(m.rise && m.rise.az)} · ${t('sun.set')} ${deg(m.set && m.set.az)}</small></div>`;
+    }
+    box.innerHTML = html;
     box.hidden = false;
   }
 
