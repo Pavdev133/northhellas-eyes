@@ -671,9 +671,9 @@
     const moonIcon = '<svg class="sunrow__i sunrow__i--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4a7.5 7.5 0 1 0 6 11.6A8 8 0 0 1 14.5 4z"/></svg>';
     const deg = (a) => (a != null ? `${Math.round(a)}°` : '–');
     let html = `<div class="sunrow__c sunrow__c--sun${s.golden ? ' is-now' : ''}" title="${t('sun.title')}">${sunIcon}`
-      + `<b>${f(s.sunrise)}–${f(s.sunset)}</b><span>${t('sun.rise')} – ${t('sun.set')}</span>`
-      + `<em class="sunrow__gold">${s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` (${t('sun.tomorrow')})` : '')} <i>${g ? `${f(g[0])}–${f(g[1])}` : '–'}</i></em>`
-      + `<small class="sunrow__deg">${t('sun.rise')} ${deg(s.riseAz)} · ${t('sun.set')} ${deg(s.setAz)}</small></div>`;
+      + `<b>${f(s.sunrise)}–${f(s.sunset)}</b>`
+      + `<small class="sunrow__deg">${t('sun.rise')} ${deg(s.riseAz)} · ${t('sun.set')} ${deg(s.setAz)}</small>`
+      + `<em class="sunrow__gold">${s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` (${t('sun.tomorrow')})` : '')} <i>${g ? `${f(g[0])}–${f(g[1])}` : '–'}</i></em></div>`;
     if (MOON && MOON.moonDay) {
       // local (Athens) midnight of today
       const off = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' })) - new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
