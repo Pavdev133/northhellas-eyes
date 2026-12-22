@@ -680,7 +680,7 @@
       const day0 = new Date(Math.floor((now.getTime() + off) / 864e5) * 864e5 - off);
       const m = MOON.moonDay(cam.ll[0], cam.ll[1], day0);
       html += `<div class="sunrow__c" title="${t('moon.riseTitle')}">${moonIcon}`
-        + `<b>↑${f(m.rise && m.rise.date)} ↓${f(m.set && m.set.date)}</b><span>${t('moon.name')}</span>`
+        + `<b>↑${f(m.rise && m.rise.date)} ↓${f(m.set && m.set.date)}</b>`
         + `<small class="sunrow__deg">${t('sun.rise')} ${deg(m.rise && m.rise.az)} · ${t('sun.set')} ${deg(m.set && m.set.az)}</small></div>`;
     }
     box.innerHTML = html;
