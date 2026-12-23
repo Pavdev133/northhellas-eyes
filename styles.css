@@ -1201,3 +1201,21 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .map3d__txt b { font-size: 15px; }
 .map3d__txt small { font-size: 12.5px; color: var(--mist); }
 .map3d__go { flex: none; font-size: 20px; color: var(--dawn); }
+
+/* Screenshot dialog (camera button in the viewer bar) */
+.shot { width: min(560px, 100vw - 24px); }
+.shot__head { position: relative; padding: 18px 60px 14px 20px; }
+.shot__head strong { font: 700 1.3rem/1.2 var(--display); }
+.shot__head .qr__close { top: 10px; right: 10px; }
+.shot__pic { position: relative; display: grid; place-items: center; min-height: 140px; margin: 0 14px; border-radius: 16px; overflow: hidden; background: #000; }
+.shot__pic img { display: block; width: 100%; height: auto; -webkit-touch-callout: default; user-select: auto; }
+.shot__pic img[hidden] { display: none; }
+.shot__note { margin: 0; padding: 14px; font-size: .9rem; color: var(--mist); text-align: center; }
+.shot__pic img:not([hidden]) + .shot__note { position: absolute; left: 0; right: 0; top: 0; padding: 6px 10px; font-size: .78rem; color: #fff; background: rgba(7, 13, 26, .6); }
+.shot__note[hidden] { display: none !important; }
+.shot__actions { grid-template-columns: 1fr; margin-top: 0; }
+.shot__actions .btn[disabled] { opacity: .5; }
+.shot .qr__body { padding-top: 14px; }
+.shot .qr__hint { margin-top: 10px; font-size: .82rem; }
+#vShot.is-busy svg { animation: shotPulse .8s ease-in-out infinite alternate; }
+@keyframes shotPulse { to { opacity: .35; } }

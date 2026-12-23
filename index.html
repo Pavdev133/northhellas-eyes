@@ -42,7 +42,7 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261222b">
+  <link rel="stylesheet" href="/styles.css?v=20261223a">
   <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
@@ -399,6 +399,7 @@
       <div class="viewer__actions">
         <button type="button" id="vFav" class="v-fav" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
         <button type="button" id="vShare" aria-label="Share" title="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        <button type="button" id="vShot" aria-label="Screenshot" title="Screenshot"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button type="button" id="vFull" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button type="button" id="vClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -471,6 +472,20 @@
     </div>
   </dialog>
 
+  <dialog class="qr shot" id="shot" aria-labelledby="shotTitle">
+    <div class="shot__head">
+      <strong id="shotTitle">Η φωτογραφία σου</strong>
+      <button type="button" class="qr__close" id="shotClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="shot__pic"><img id="shotImg" alt="" hidden><p class="shot__note" id="shotNote"></p></div>
+    <div class="qr__body">
+      <div class="qr__actions shot__actions">
+        <button type="button" class="btn btn--primary" id="shotSave" disabled><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> <span id="shotSaveText">Αποθήκευση</span></button>
+      </div>
+      <p class="qr__hint" id="shotHint"></p>
+    </div>
+  </dialog>
+
   <dialog class="emy propose" id="propose" aria-labelledby="prTitle">
     <div class="emy__top">
       <h2 id="prTitle"><span data-i18n="pr.title1">Μια κάμερα</span> <em data-i18n="pr.title2">στον τόπο σου;</em></h2>
@@ -510,6 +525,6 @@
   <script src="/gallery.js?v=20261213a" defer></script>
   <script src="/moon.js?v=20261222a" defer></script>
   <script src="/sun.js?v=20261222a" defer></script>
-  <script src="/app.js?v=20261222d" defer></script>
+  <script src="/app.js?v=20261223a" defer></script>
 </body>
 </html>

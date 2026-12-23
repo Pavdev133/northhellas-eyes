@@ -27,6 +27,7 @@
       'hero.lead': 'Live κάμερες Ελλάδας από τις Πρέσπες ως τον Έβρο, από τον Όλυμπο ως τη Χαλκιδική. Δες τον καιρό όπως είναι αυτή τη στιγμή, δωρεάν, 24 ώρες το 24ωρο.',
       'hero.cta': 'Όλες οι κάμερες', 'hero.open': 'Κοινοποίηση',
       'qr.site': 'ζωντανές κάμερες · Βόρεια Ελλάδα', 'qr.scan': 'Σκάναρε με την κάμερα του κινητού', 'qr.share': 'Κοινοποίηση', 'qr.copy': 'Αντιγραφή', 'qr.copied': 'Αντιγράφηκε',
+      'shot.btn': 'Φωτογραφία', 'shot.title': 'Η φωτογραφία σου', 'shot.wait': 'Τραβάμε τη φωτογραφία…', 'shot.save': 'Αποθήκευση', 'shot.share': 'Κοινοποίηση', 'shot.hint': 'Ή πάτησε παρατεταμένα την εικόνα για αποθήκευση.', 'shot.still': 'Από την τελευταία εικόνα της κάμερας.', 'shot.fail': 'Δεν ήταν δυνατή η λήψη φωτογραφίας τώρα.',
       'stats.cams': 'κάμερες σε λειτουργία', 'stats.regions': 'περιφέρειες, από τις Πρέσπες ως τον Έβρο',
       'stats.olympus': 'μέτρα, ο Μύτικας που βλέπουμε κάθε μέρα', 'stats.since': 'η χρονιά που ξεκινήσαμε',
       'cams.eyebrow': 'Το δίκτυο', 'cams.title1': 'Οι κάμερές', 'cams.title2': 'μας', 'cams.search': 'Αναζήτηση τοποθεσίας…',
@@ -149,6 +150,7 @@
       'hero.lead': 'From Prespes to Evros, from Mount Olympus to Chalkidiki. See the weather exactly as it is right now, free, around the clock.',
       'hero.cta': 'All cameras', 'hero.open': 'Share',
       'qr.site': 'live cameras · Northern Greece', 'qr.scan': 'Scan with your phone camera', 'qr.share': 'Share', 'qr.copy': 'Copy', 'qr.copied': 'Copied',
+      'shot.btn': 'Screenshot', 'shot.title': 'Your photo', 'shot.wait': 'Taking the photo…', 'shot.save': 'Save', 'shot.share': 'Share', 'shot.hint': 'Or press and hold the picture to save it.', 'shot.still': 'From the camera’s latest still image.', 'shot.fail': 'Couldn’t take a photo right now.',
       'stats.cams': 'cameras online', 'stats.regions': 'regions, from Prespes to Evros',
       'stats.olympus': 'metres: Mytikas, which we see every day', 'stats.since': 'the year we started',
       'cams.eyebrow': 'The network', 'cams.title1': 'Our', 'cams.title2': 'cameras', 'cams.search': 'Search a place…',
@@ -1277,6 +1279,213 @@
     });
   }
 
+  // ── Screenshot button: the current picture with the logo, camera name and time ──
+  // Live video: the frame on screen when the page plays it through hls.js; the phone's
+  // own player can't be read, so a hidden second copy of the stream gives the frame.
+  // Still image / time-lapse: the camera's latest image, fetched through /snap.
+  let shotUrl = null;
+  let shotFile = null;
+  let shotBusy = false;
+  const loadImage = (src) => new Promise((ok, fail) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im);
+    im.onerror = fail;
+    im.src = src;
+  });
+  // a frame can be used only if the canvas is not tainted and the picture is not black
+  function frameOk(src, w, h) {
+    if (!w || !h) return false;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 16; c.height = 9;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(src, 0, 0, 16, 9);
+      const d = g.getImageData(0, 0, 16, 9).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+      return sum > 16 * 9 * 3 * 6;
+    } catch { return false; }
+  }
+  // a hidden copy of the stream that the page itself decodes, so its frames are readable
+  function streamFrame(url, ms = 12000) {
+    return new Promise((ok, fail) => {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.autoplay = true;
+      v.crossOrigin = 'anonymous';
+      v.disableRemotePlayback = true;
+      v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none';
+      let hls = null;
+      let over = false;
+      const end = (res) => {
+        if (over) return;
+        over = true;
+        clearTimeout(timer);
+        if (res) ok(res); else fail();
+        setTimeout(() => { if (hls) hls.destroy(); v.removeAttribute('src'); try { v.load(); } catch { /* noop */ } v.remove(); }, 0);
+      };
+      const timer = setTimeout(() => end(null), ms);
+      const grab = () => {
+        if (over) return;
+        if (!v.videoWidth) { setTimeout(grab, 200); return; }
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        try {
+          c.getContext('2d').drawImage(v, 0, 0);
+          if (frameOk(c, c.width, c.height)) end(c); else setTimeout(grab, 400);
+        } catch { end(null); }
+      };
+      v.addEventListener('playing', () => setTimeout(grab, 300), { once: true });
+      document.body.appendChild(v);
+      const mse = window.MediaSource || window.ManagedMediaSource;
+      if (mse) {
+        loadHlsJs().then(() => {
+          if (over) return;
+          hls = new window.Hls({ lowLatencyMode: false, liveSyncDurationCount: 2, maxBufferLength: 6, capLevelToPlayerSize: false });
+          hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) end(null); });
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+          hls.loadSource(url);
+          hls.attachMedia(v);
+        }, () => end(null));
+      } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+        v.src = url;
+        v.play().catch(() => {});
+      } else end(null);
+    });
+  }
+  async function stillFrame(cam) {
+    const srcs = [snapOf(cam), altSnapOf(cam)].filter(Boolean);
+    for (const s of srcs) {
+      try {
+        const im = await loadImage('/snap?u=' + encodeURIComponent(bust(s)));
+        if (im.naturalWidth) return im;
+      } catch { /* try the next one */ }
+    }
+    return null;
+  }
+  async function captureSource(cam) {
+    if (tab === 'live' && cam.hls) {
+      const v = $('#vMedia video');
+      if (v && v.readyState >= 2 && frameOk(v, v.videoWidth, v.videoHeight)) return { src: v, w: v.videoWidth, h: v.videoHeight };
+      try { const c = await streamFrame(cam.hls); return { src: c, w: c.width, h: c.height }; } catch { /* fall back to the still */ }
+    }
+    if (tab === 'image') {
+      const im = $('#vMedia > img');
+      if (im && im.complete && frameOk(im, im.naturalWidth, im.naturalHeight)) return { src: im, w: im.naturalWidth, h: im.naturalHeight };
+    }
+    const im = await stillFrame(cam);
+    return im ? { src: im, w: im.naturalWidth, h: im.naturalHeight, still: tab === 'live' } : null;
+  }
+  async function composeShot(cam, { src, w, h }) {
+    const k = Math.min(1, 1920 / w);
+    const W = Math.round(w * k), H = Math.round(h * k);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.drawImage(src, 0, 0, W, H);
+    const u = Math.max(W, H * 16 / 9) / 100; // one hundredth of a 16:9 width
+    // caption band at the bottom
+    const band = Math.round(u * 9);
+    const grad = g.createLinearGradient(0, H - band * 1.6, 0, H);
+    grad.addColorStop(0, 'rgba(7,13,26,0)');
+    grad.addColorStop(1, 'rgba(7,13,26,.78)');
+    g.fillStyle = grad;
+    g.fillRect(0, H - band * 1.6, W, band * 1.6);
+    try { await document.fonts.load(`700 ${Math.round(u * 3)}px "Noto Serif Display"`); await document.fonts.load(`500 ${Math.round(u * 2)}px Commissioner`); } catch { /* system font */ }
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const when = `${p2(now.getDate())}.${p2(now.getMonth() + 1)}.${now.getFullYear()} · ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const logoS = Math.round(u * 8);
+    const gap = Math.round(u * 2.2);
+    const maxText = W - gap * 3 - logoS;
+    g.textBaseline = 'alphabetic';
+    g.shadowColor = 'rgba(0,0,0,.6)';
+    g.shadowBlur = u * .8;
+    g.fillStyle = '#fff';
+    g.font = `700 ${Math.round(u * 3)}px "Noto Serif Display", Georgia, serif`;
+    g.fillText(L(cam.name), gap, H - gap - u * 2.6, maxText);
+    g.fillStyle = '#cdd6ec';
+    g.font = `500 ${Math.round(u * 1.9)}px Commissioner, system-ui, sans-serif`;
+    g.fillText(`${when} · northellaseyes.gr`, gap, H - gap, maxText);
+    // logo bottom-right, like on the still picture in the viewer
+    try {
+      const logo = await loadImage('/img/logo-256.webp');
+      const x = W - gap - logoS, y = H - gap - logoS, r = logoS / 2;
+      g.shadowColor = 'rgba(0,0,0,.55)';
+      g.shadowBlur = u * 1.2;
+      g.globalAlpha = .92;
+      g.beginPath(); g.arc(x + r, y + r, r + u * .35, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+      g.shadowBlur = 0;
+      g.save(); g.beginPath(); g.arc(x + r, y + r, r, 0, Math.PI * 2); g.clip();
+      g.drawImage(logo, x, y, logoS, logoS);
+      g.restore();
+      g.globalAlpha = 1;
+    } catch { /* no logo */ }
+    return new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
+  }
+  async function takeShot() {
+    const cam = current;
+    if (!cam || shotBusy) return;
+    shotBusy = true;
+    const btn = $('#vShot');
+    btn.classList.add('is-busy');
+    const dlg = $('#shot');
+    const img = $('#shotImg');
+    const note = $('#shotNote');
+    $('#shotTitle').textContent = t('shot.title');
+    $('#shotSaveText').textContent = navigator.canShare ? t('shot.share') : t('shot.save');
+    $('#shotHint').textContent = t('shot.hint');
+    img.hidden = true;
+    $('#shotSave').disabled = true;
+    note.textContent = t('shot.wait');
+    note.hidden = false;
+    if (!dlg.open) dlg.showModal();
+    try {
+      const s = await captureSource(cam);
+      if (current !== cam || !dlg.open) return;
+      const blob = s && await composeShot(cam, s);
+      if (!blob) throw new Error('no frame');
+      const d = new Date();
+      const p2 = (n) => String(n).padStart(2, '0');
+      const name = `northellaseyes-${cam.id}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.jpg`;
+      if (shotUrl) URL.revokeObjectURL(shotUrl);
+      shotUrl = URL.createObjectURL(blob);
+      shotFile = new File([blob], name, { type: 'image/jpeg' });
+      img.src = shotUrl;
+      img.alt = L(cam.name);
+      img.hidden = false;
+      note.textContent = s.still ? t('shot.still') : '';
+      note.hidden = !s.still;
+      $('#shotSave').disabled = false;
+    } catch {
+      note.textContent = t('shot.fail');
+    } finally {
+      shotBusy = false;
+      btn.classList.remove('is-busy');
+    }
+  }
+  async function saveShot() {
+    if (!shotFile) return;
+    const data = { files: [shotFile], title: shotFile.name };
+    if (navigator.canShare && navigator.canShare(data)) {
+      try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = shotUrl;
+    a.download = shotFile.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+  }
+  function initShot() {
+    const dlg = $('#shot');
+    $('#vShot').addEventListener('click', takeShot);
+    $('#shotClose').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    $('#shotSave').addEventListener('click', saveShot);
+  }
+
   function toast(text) {
     const el = $('#toast');
     el.textContent = text;
@@ -2224,6 +2433,7 @@
     $('#vFav').addEventListener('click', () => { if (current) toggleFav(current); });
     $('#vShare').addEventListener('click', () => { if (current) openShare(current); });
     initShare();
+    initShot();
 
     const io = 'IntersectionObserver' in window
       ? new IntersectionObserver((entries) => entries.forEach((en) => {
