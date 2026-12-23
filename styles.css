@@ -1219,5 +1219,3 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .shot .qr__hint { margin-top: 10px; font-size: .82rem; }
 #vShot.is-busy svg { animation: shotPulse .8s ease-in-out infinite alternate; }
 @keyframes shotPulse { to { opacity: .35; } }
-.shot__actions .btn[hidden] { display: none; }
-.shot__actions:has(#shotShare:not([hidden])) { grid-template-columns: 1.3fr 1fr; }

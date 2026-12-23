@@ -27,7 +27,7 @@
       'hero.lead': 'Live κάμερες Ελλάδας από τις Πρέσπες ως τον Έβρο, από τον Όλυμπο ως τη Χαλκιδική. Δες τον καιρό όπως είναι αυτή τη στιγμή, δωρεάν, 24 ώρες το 24ωρο.',
       'hero.cta': 'Όλες οι κάμερες', 'hero.open': 'Κοινοποίηση',
       'qr.site': 'ζωντανές κάμερες · Βόρεια Ελλάδα', 'qr.scan': 'Σκάναρε με την κάμερα του κινητού', 'qr.share': 'Κοινοποίηση', 'qr.copy': 'Αντιγραφή', 'qr.copied': 'Αντιγράφηκε',
-      'shot.btn': 'Φωτογραφία', 'shot.title': 'Η φωτογραφία σου', 'shot.wait': 'Τραβάμε τη φωτογραφία…', 'shot.save': 'Αποθήκευση', 'shot.share': 'Κοινοποίηση', 'shot.hint': 'Ή πάτησε παρατεταμένα την εικόνα για αποθήκευση.', 'shot.saved': 'Αποθηκεύτηκε στις Λήψεις', 'shot.still': 'Από την τελευταία εικόνα της κάμερας.', 'shot.fail': 'Δεν ήταν δυνατή η λήψη φωτογραφίας τώρα.',
+      'shot.btn': 'Φωτογραφία', 'shot.title': 'Η φωτογραφία σου', 'shot.wait': 'Τραβάμε τη φωτογραφία…', 'shot.save': 'Αποθήκευση', 'shot.hint': 'Ή πάτησε παρατεταμένα την εικόνα για αποθήκευση.', 'shot.hintIos': 'Στο μενού που ανοίγει πάτησε «Αποθήκευση εικόνας».', 'shot.saved': 'Αποθηκεύτηκε στις Λήψεις', 'shot.still': 'Από την τελευταία εικόνα της κάμερας.', 'shot.fail': 'Δεν ήταν δυνατή η λήψη φωτογραφίας τώρα.',
       'stats.cams': 'κάμερες σε λειτουργία', 'stats.regions': 'περιφέρειες, από τις Πρέσπες ως τον Έβρο',
       'stats.olympus': 'μέτρα, ο Μύτικας που βλέπουμε κάθε μέρα', 'stats.since': 'η χρονιά που ξεκινήσαμε',
       'cams.eyebrow': 'Το δίκτυο', 'cams.title1': 'Οι κάμερές', 'cams.title2': 'μας', 'cams.search': 'Αναζήτηση τοποθεσίας…',
@@ -150,7 +150,7 @@
       'hero.lead': 'From Prespes to Evros, from Mount Olympus to Chalkidiki. See the weather exactly as it is right now, free, around the clock.',
       'hero.cta': 'All cameras', 'hero.open': 'Share',
       'qr.site': 'live cameras · Northern Greece', 'qr.scan': 'Scan with your phone camera', 'qr.share': 'Share', 'qr.copy': 'Copy', 'qr.copied': 'Copied',
-      'shot.btn': 'Screenshot', 'shot.title': 'Your photo', 'shot.wait': 'Taking the photo…', 'shot.save': 'Save', 'shot.share': 'Share', 'shot.hint': 'Or press and hold the picture to save it.', 'shot.saved': 'Saved to Downloads', 'shot.still': 'From the camera’s latest still image.', 'shot.fail': 'Couldn’t take a photo right now.',
+      'shot.btn': 'Screenshot', 'shot.title': 'Your photo', 'shot.wait': 'Taking the photo…', 'shot.save': 'Save', 'shot.hint': 'Or press and hold the picture to save it.', 'shot.hintIos': 'In the menu that opens, tap “Save Image”.', 'shot.saved': 'Saved to Downloads', 'shot.still': 'From the camera’s latest still image.', 'shot.fail': 'Couldn’t take a photo right now.',
       'stats.cams': 'cameras online', 'stats.regions': 'regions, from Prespes to Evros',
       'stats.olympus': 'metres: Mytikas, which we see every day', 'stats.since': 'the year we started',
       'cams.eyebrow': 'The network', 'cams.title1': 'Our', 'cams.title2': 'cameras', 'cams.search': 'Search a place…',
@@ -1434,13 +1434,8 @@
     const img = $('#shotImg');
     const note = $('#shotNote');
     $('#shotTitle').textContent = t('shot.title');
-    // Android saves straight to the phone (Downloads / Gallery); iPhone keeps the share sheet,
-    // which has «Save Image» for the Photos app. Android also gets a separate Share button.
-    $('#shotSaveText').textContent = navigator.canShare && !ANDROID ? t('shot.share') : t('shot.save');
-    $('#shotShareText').textContent = t('shot.share');
-    $('#shotShare').hidden = !(ANDROID && navigator.canShare);
-    $('#shotShare').disabled = true;
-    $('#shotHint').textContent = t('shot.hint');
+    $('#shotSaveText').textContent = t('shot.save');
+    $('#shotHint').textContent = t(IOS ? 'shot.hintIos' : 'shot.hint');
     img.hidden = true;
     $('#shotSave').disabled = true;
     note.textContent = t('shot.wait');
@@ -1463,9 +1458,8 @@
       note.textContent = s.still ? t('shot.still') : '';
       note.hidden = !s.still;
       $('#shotSave').disabled = false;
-      $('#shotShare').disabled = false;
       // Android: one tap is enough, the photo is saved right away
-      if (ANDROID) saveShot(false);
+      if (ANDROID) saveShot();
     } catch {
       note.textContent = t('shot.fail');
     } finally {
@@ -1474,10 +1468,12 @@
     }
   }
   const ANDROID = /Android/i.test(navigator.userAgent);
-  async function saveShot(share) {
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // iPhone/iPad: only the system sheet («Save Image») can put a picture in Photos; everywhere else it downloads
+  async function saveShot() {
     if (!shotFile) return;
     const data = { files: [shotFile], title: shotFile.name };
-    if ((share === true || !ANDROID) && navigator.canShare && navigator.canShare(data)) {
+    if (IOS && navigator.canShare && navigator.canShare(data)) {
       try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
     }
     const a = document.createElement('a');
@@ -1493,8 +1489,7 @@
     $('#vShot').addEventListener('click', takeShot);
     $('#shotClose').addEventListener('click', () => dlg.close());
     dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
-    $('#shotSave').addEventListener('click', () => saveShot(false));
-    $('#shotShare').addEventListener('click', () => saveShot(true));
+    $('#shotSave').addEventListener('click', saveShot);
   }
 
   function toast(text) {
