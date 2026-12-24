@@ -1219,3 +1219,13 @@ html.lb-open, html.viewer-open, html.qr-open { overflow: hidden; }
 .shot .qr__hint { margin-top: 10px; font-size: .82rem; }
 #vShot.is-busy svg { animation: shotPulse .8s ease-in-out infinite alternate; }
 @keyframes shotPulse { to { opacity: .35; } }
+
+/* ── Santa hat on the logo (1 Dec – 7 Jan, html.xmas set in <head>; ?xmas=1 / ?xmas=0 to force) ── */
+.xmas-hat { display: none; }
+.hatted { position: relative; display: inline-flex; flex: none; }
+.xmas .xmas-hat { display: block; position: absolute; pointer-events: none; z-index: 3; height: auto;
+  width: 68%; top: -40%; left: 44%; transform: rotate(22deg); transform-origin: 30% 90%; filter: drop-shadow(0 3px 4px rgba(0, 0, 0, .45)); }
+.xmas .brand:hover .xmas-hat { animation: hatWiggle .9s ease-in-out; }
+@keyframes hatWiggle { 30% { transform: rotate(8deg) translateY(-2px); } 65% { transform: rotate(28deg); } }
+.xmas .intro__logo .xmas-hat { opacity: 0; animation: hatDrop .55s .7s cubic-bezier(.2, 1.3, .4, 1) forwards; }
+@keyframes hatDrop { from { opacity: 0; transform: translateY(-60%) rotate(-10deg); } to { opacity: 1; transform: rotate(22deg); } }

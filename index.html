@@ -42,8 +42,8 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261223c">
-  <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
+  <link rel="stylesheet" href="/styles.css?v=20261224a">
+  <script>(function (d) { d.classList.add('js'); try { var n = new Date(), m = n.getMonth(), q = location.search; if (/[?&]xmas=1/.test(q) || (!/[?&]xmas=0/.test(q) && ((m === 11) || (m === 0 && n.getDate() <= 7)))) d.classList.add('xmas'); } catch (e) {} try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true">
@@ -51,6 +51,7 @@
       <span class="intro__ring"></span>
       <img src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="168" height="168" alt="" fetchpriority="high">
       <span class="intro__shutter"></span>
+      <img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true">
     </div>
     <span>Northellas<b>.eyes</b></span>
   </div>
@@ -60,7 +61,7 @@
   <header class="topbar" id="top">
     <div class="wrap topbar__inner">
       <a class="brand" href="#top" aria-label="Northellas.eyes">
-        <img class="brand__logo" src="/img/logo-128.webp" srcset="/img/logo-128.webp 1x, /img/logo-256.webp 2x" width="40" height="40" alt="">
+        <span class="hatted"><img class="brand__logo" src="/img/logo-128.webp" srcset="/img/logo-128.webp 1x, /img/logo-256.webp 2x" width="40" height="40" alt=""><img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true"></span>
         <span>Northellas<b>.eyes</b></span>
       </a>
       <nav class="nav" id="nav">
@@ -368,7 +369,7 @@
   <footer class="footer">
     <div class="wrap footer__inner">
       <div class="footer__brand">
-        <span class="brand"><img class="brand__logo brand__logo--lg" src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="84" height="84" alt=""><span>Northellas<b>.eyes</b></span></span>
+        <span class="brand"><span class="hatted"><img class="brand__logo brand__logo--lg" src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="84" height="84" alt=""><img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true"></span><span>Northellas<b>.eyes</b></span></span>
         <p data-i18n="footer.tag">Δωρεάν ενημέρωση για τις μετεωρολογικές συνθήκες στη Βόρεια Ελλάδα με live κάμερες.</p>
       </div>
       <nav class="footer__cams" aria-label="Κάμερες">
