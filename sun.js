@@ -48,6 +48,15 @@
     return out;
   }
 
+  // Compass bearing (0 = north, clockwise) where the Sun crosses altitude h at moment `date`.
+  function azimuthAt(date, lat, h, rising) {
+    const { dec } = solar(date);
+    const la = lat * rad;
+    const c = (Math.sin(dec) - Math.sin(la) * Math.sin(h * rad)) / (Math.cos(la) * Math.cos(h * rad));
+    const A = Math.acos(Math.max(-1, Math.min(1, c))) / rad;
+    return rising ? A : 360 - A;
+  }
+
   // Everything for one camera for today (the Greek day, which is the UTC day here at noon).
   function sunDay(lat, lon, now = new Date()) {
     const noon = new Date(Math.floor(now.getTime() / DAY) * DAY + 43200000);
@@ -57,6 +66,8 @@
     const el = elevation(now, lat, lon);
     return {
       sunrise: sun.rise, sunset: sun.set,
+      riseAz: sun.rise ? azimuthAt(sun.rise, lat, -0.833, true) : null,
+      setAz: sun.set ? azimuthAt(sun.set, lat, -0.833, false) : null,
       morning: low.rise && high.rise ? [low.rise, high.rise] : null,
       evening: high.set && low.set ? [high.set, low.set] : null,
       elevation: el,

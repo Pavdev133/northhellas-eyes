@@ -98,5 +98,50 @@
     return `M${f(cx)} ${f(cy - r)}A${f(r)} ${f(r)} 0 0 ${outer} ${f(cx)} ${f(cy + r)}A${f(rx)} ${f(r)} 0 0 ${inner} ${f(cx)} ${f(cy - r)}Z`;
   }
 
-  window.NHE_MOON = { moonNow, litPath, elongation, phaseJD };
+  // Geocentric right ascension / declination of the Moon (degrees), low precision (~0.3°).
+  function moonEq(jd) {
+    const d = jd - 2451545;
+    const Mp = 134.963 + 13.064993 * d;
+    const D = 297.85 + 12.190749 * d;
+    const F = 93.272 + 13.22935 * d;
+    const M = 357.528 + 0.9856003 * d;
+    const lon = 218.316 + 13.176396 * d + 6.289 * sin(Mp) - 1.274 * sin(Mp - 2 * D) + 0.658 * sin(2 * D)
+      + 0.214 * sin(2 * Mp) - 0.186 * sin(M) - 0.114 * sin(2 * F);
+    const lat = 5.128 * sin(F) + 0.281 * sin(Mp + F) - 0.278 * sin(F - Mp) - 0.173 * sin(F - 2 * D);
+    const e = 23.439 - 0.00000036 * d;
+    const ra = Math.atan2(sin(lon) * cos(e) - Math.tan(lat * rad) * sin(e), cos(lon)) / rad;
+    const dec = Math.asin(sin(lat) * cos(e) + cos(lat) * sin(e) * sin(lon)) / rad;
+    return { ra, dec };
+  }
+
+  // Altitude and compass azimuth (0 = north, clockwise) of the Moon centre for a place.
+  function moonAltAz(date, la, lo) {
+    const jd = toJD(date);
+    const { ra, dec } = moonEq(jd);
+    const H = norm(280.46061837 + 360.98564736629 * (jd - 2451545) + lo - ra);
+    const alt = Math.asin(sin(la) * sin(dec) + cos(la) * cos(dec) * cos(H)) / rad;
+    const az = norm(Math.atan2(sin(H), cos(H) * sin(la) - Math.tan(dec * rad) * cos(la)) / rad + 180);
+    return { alt, az };
+  }
+
+  // Moonrise and moonset on the local day that starts at `day0` (Date of local midnight):
+  // { rise: {date, az} | null, set: {date, az} | null }. Standard altitude +0.125° (parallax, refraction, radius).
+  function moonDay(la, lo, day0) {
+    const H0 = 0.125, STEP = 6e5; // 10 minutes
+    const out = { rise: null, set: null };
+    let t0 = day0.getTime();
+    let a0 = moonAltAz(new Date(t0), la, lo).alt - H0;
+    for (let t1 = t0 + STEP; t1 <= day0.getTime() + 864e5; t1 += STEP) {
+      const a1 = moonAltAz(new Date(t1), la, lo).alt - H0;
+      if ((a0 < 0) !== (a1 < 0)) {
+        const t = new Date(t0 + (t1 - t0) * a0 / (a0 - a1));
+        const k = a0 < 0 ? 'rise' : 'set';
+        if (!out[k]) out[k] = { date: t, az: moonAltAz(t, la, lo).az };
+      }
+      t0 = t1; a0 = a1;
+    }
+    return out;
+  }
+
+  window.NHE_MOON = { moonNow, litPath, elongation, phaseJD, moonDay, moonAltAz };
 })();

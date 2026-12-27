@@ -27,6 +27,7 @@
       'hero.lead': 'Live κάμερες Ελλάδας από τις Πρέσπες ως τον Έβρο, από τον Όλυμπο ως τη Χαλκιδική. Δες τον καιρό όπως είναι αυτή τη στιγμή, δωρεάν, 24 ώρες το 24ωρο.',
       'hero.cta': 'Όλες οι κάμερες', 'hero.open': 'Κοινοποίηση',
       'qr.site': 'ζωντανές κάμερες · Βόρεια Ελλάδα', 'qr.scan': 'Σκάναρε με την κάμερα του κινητού', 'qr.share': 'Κοινοποίηση', 'qr.copy': 'Αντιγραφή', 'qr.copied': 'Αντιγράφηκε',
+      'shot.btn': 'Φωτογραφία', 'shot.title': 'Η φωτογραφία σου', 'shot.wait': 'Τραβάμε τη φωτογραφία…', 'shot.save': 'Αποθήκευση', 'shot.hint': 'Ή πάτησε παρατεταμένα την εικόνα για αποθήκευση.', 'shot.hintIos': 'Στο μενού που ανοίγει πάτησε «Αποθήκευση εικόνας».', 'shot.saved': 'Αποθηκεύτηκε στις Λήψεις', 'shot.still': 'Από την τελευταία εικόνα της κάμερας.', 'shot.fail': 'Δεν ήταν δυνατή η λήψη φωτογραφίας τώρα.',
       'stats.cams': 'κάμερες σε λειτουργία', 'stats.regions': 'περιφέρειες, από τις Πρέσπες ως τον Έβρο',
       'stats.olympus': 'μέτρα, ο Μύτικας που βλέπουμε κάθε μέρα', 'stats.since': 'η χρονιά που ξεκινήσαμε',
       'cams.eyebrow': 'Το δίκτυο', 'cams.title1': 'Οι κάμερές', 'cams.title2': 'μας', 'cams.search': 'Αναζήτηση τοποθεσίας…',
@@ -46,7 +47,7 @@
       'map.loading': 'Φόρτωση χάρτη…', 'map.hint': 'Πάτησε μια κουκκίδα για να ανοίξεις την κάμερα.',
       'map.hintTouch': 'Πάτησε τον χάρτη για να τον μετακινήσεις, ή μια κουκκίδα για να ανοίξεις την κάμερα.',
       'nav.propose': 'Προσθήκη κάμερας', 'pr.title1': 'Μια κάμερα', 'pr.title2': 'στον τόπο σου;', 'pr.lead': 'Στείλτε μας την πρότασή σας για να εγκαταστήσουμε κάμερα στην περιοχή σας, κατόπιν αξιολόγησης.', 'pr.ad': 'Η επιχείρηση ή το κατάστημα που φιλοξενεί την κάμερα διαφημίζεται στην ιστοσελίδα μας: με το όνομα και τον σύνδεσμό του στη σελίδα της κάμερας και πάνω στην εικόνα.', 'pr.name': 'Ονοματεπώνυμο', 'pr.phone': 'Τηλέφωνο', 'pr.email': 'Email', 'pr.biz': 'Επιχείρηση / κατάστημα (αν υπάρχει)', 'pr.place': 'Τοποθεσία (χωριό, πόλη)', 'pr.msg': 'Τι θα βλέπει η κάμερα; Γράψτε μας λίγα λόγια', 'pr.send': 'Αποστολή πρότασης', 'pr.sending': 'Αποστολή…', 'pr.ok': 'Ευχαριστούμε! Λάβαμε την πρότασή σας και θα επικοινωνήσουμε σύντομα μαζί σας.', 'pr.fail': 'Κάτι πήγε στραβά. Δοκιμάστε ξανά ή στείλτε μας email στο', 'pr.need': 'Συμπληρώστε όνομα, τοποθεσία και τηλέφωνο ή email.',
-      'map.wx.radar': 'Ραντάρ βροχής', 'map.wx.bolt': 'Κεραυνοί', 'map.wx.none': 'Δεν φορτώνει τώρα', 'map.wx.live': 'ζωντανά', 'map.wx.snow': 'Χιόνι', 'map.wx.st': 'Μετ. σταθμοί', 'map.wx.nosnow': 'πουθενά', 'map.wx.cm': 'εκ.', 'map.wx.snowing': 'χιονίζει', 'map.st.more': 'Όλες οι μετρήσεις στο Weathercloud', 'map.st.own': 'Σταθμός του δικτύου',
+      'map.3d': 'Ο Όλυμπος σε 3D', 'map.3dSub': 'Πέτα γύρω από το βουνό και δες τις κάμερες πάνω του', 'map.wx.radar': 'Ραντάρ βροχής', 'map.wx.bolt': 'Κεραυνοί', 'map.wx.none': 'Δεν φορτώνει τώρα', 'map.wx.live': 'ζωντανά', 'map.wx.snow': 'Χιόνι', 'map.wx.st': 'Μετ. σταθμοί', 'map.wx.nosnow': 'πουθενά', 'map.wx.cm': 'εκ.', 'map.wx.snowing': 'χιονίζει', 'map.st.more': 'Όλες οι μετρήσεις στο Weathercloud', 'map.st.own': 'Σταθμός του δικτύου',
       'map.style.sat': 'Δορυφόρος', 'map.style.topo': 'Ανάγλυφο', 'map.style.dark': 'Σκούρος',
       'map.open': 'Άνοιγμα κάμερας', 'map.fail': 'Ο χάρτης δεν φόρτωσε. Άνοιξέ τον στο Google Maps',
       'rec.high': 'Η ψηλότερη', 'rec.first': 'Η πρώτη', 'rec.west': 'Η δυτικότερη', 'rec.east': 'Η ανατολικότερη', 'rec.north': 'Η βορειότερη',
@@ -114,8 +115,8 @@
       'v.failHint': 'Δοκίμασε το time-lapse ή άνοιξε την κάμερα στο meteolive.gr.',
       'v.noimg': 'Η εικόνα δεν είναι διαθέσιμη αυτή τη στιγμή.',
       'v.meteo': 'Ζωντανή ροή στο meteolive.gr', 'v.windy': 'Ιστορικό στο Windy', 'v.blog': 'Παλιά σελίδα',
-      'v.host': 'Φιλοξενία', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
-      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
+      'v.host': 'Φιλοξενία', 'hc.label': 'Φιλοξενία κάμερας', 'hc.tel': 'Τηλέφωνο', 'hc.dir': 'Οδηγίες', 'hc.site': 'Κράτηση / Site', 'hc.web': 'Site', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Κράτηση', 'v.share': 'Ο σύνδεσμος αντιγράφηκε', 'v.retry': 'Ξανά',
+      'sun.rise': 'ανατολή', 'sun.set': 'δύση', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour τώρα', 'sun.tomorrow': 'αύριο', 'moon.name': 'φεγγάρι: ανατολή – δύση', 'moon.riseTitle': 'Ώρα και μοίρες (πυξίδα) που ανατέλλει και δύει σήμερα το φεγγάρι', 'f.range': 'εύρος', 'sun.title': 'Golden hour: το ζεστό, χρυσό φως λίγο μετά την ανατολή και λίγο πριν τη δύση', 'regions.link': 'Link',
       'f.dir': 'κατεύθυνση', 'f.alt': 'υψόμετρο', 'f.pop': 'κάτοικοι', 'f.region': 'περιοχή',
       'card.live': 'LIVE', 'card.snap': 'ΕΙΚΟΝΑ', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'ΖΩΝΤΑΝΑ',
       'wx.title': 'Καιρός τώρα', 'wx.hum': 'υγρασία', 'wx.wind': 'άνεμος', 'wx.rain': 'βροχή σήμερα', 'wx.feels': 'αίσθηση',
@@ -149,6 +150,7 @@
       'hero.lead': 'From Prespes to Evros, from Mount Olympus to Chalkidiki. See the weather exactly as it is right now, free, around the clock.',
       'hero.cta': 'All cameras', 'hero.open': 'Share',
       'qr.site': 'live cameras · Northern Greece', 'qr.scan': 'Scan with your phone camera', 'qr.share': 'Share', 'qr.copy': 'Copy', 'qr.copied': 'Copied',
+      'shot.btn': 'Screenshot', 'shot.title': 'Your photo', 'shot.wait': 'Taking the photo…', 'shot.save': 'Save', 'shot.hint': 'Or press and hold the picture to save it.', 'shot.hintIos': 'In the menu that opens, tap “Save Image”.', 'shot.saved': 'Saved to Downloads', 'shot.still': 'From the camera’s latest still image.', 'shot.fail': 'Couldn’t take a photo right now.',
       'stats.cams': 'cameras online', 'stats.regions': 'regions, from Prespes to Evros',
       'stats.olympus': 'metres: Mytikas, which we see every day', 'stats.since': 'the year we started',
       'cams.eyebrow': 'The network', 'cams.title1': 'Our', 'cams.title2': 'cameras', 'cams.search': 'Search a place…',
@@ -168,7 +170,7 @@
       'map.loading': 'Loading map…', 'map.hint': 'Tap a dot to open that camera.',
       'map.hintTouch': 'Tap the map to move it, or tap a dot to open that camera.',
       'nav.propose': 'Add a camera', 'pr.title1': 'A camera', 'pr.title2': 'in your place?', 'pr.lead': 'Send us your proposal to install a camera in your area, subject to our evaluation.', 'pr.ad': 'The business or shop that hosts the camera is advertised on our website: with its name and link on the camera page and on the picture.', 'pr.name': 'Full name', 'pr.phone': 'Phone', 'pr.email': 'Email', 'pr.biz': 'Business / shop (if any)', 'pr.place': 'Location (village, town)', 'pr.msg': 'What would the camera see? Tell us a few words', 'pr.send': 'Send proposal', 'pr.sending': 'Sending…', 'pr.ok': 'Thank you! We received your proposal and will get in touch soon.', 'pr.fail': 'Something went wrong. Please try again or email us at', 'pr.need': 'Please fill in name, location and a phone or email.',
-      'map.wx.radar': 'Rain radar', 'map.wx.bolt': 'Lightning', 'map.wx.none': 'Not available now', 'map.wx.live': 'live', 'map.wx.snow': 'Snow', 'map.wx.st': 'Weather stations', 'map.wx.nosnow': 'none', 'map.wx.cm': 'cm', 'map.wx.snowing': 'snowing', 'map.st.more': 'All readings on Weathercloud', 'map.st.own': 'Network station',
+      'map.3d': 'Mount Olympus in 3D', 'map.3dSub': 'Fly around the mountain and see the cameras on it', 'map.wx.radar': 'Rain radar', 'map.wx.bolt': 'Lightning', 'map.wx.none': 'Not available now', 'map.wx.live': 'live', 'map.wx.snow': 'Snow', 'map.wx.st': 'Weather stations', 'map.wx.nosnow': 'none', 'map.wx.cm': 'cm', 'map.wx.snowing': 'snowing', 'map.st.more': 'All readings on Weathercloud', 'map.st.own': 'Network station',
       'map.style.sat': 'Satellite', 'map.style.topo': 'Terrain', 'map.style.dark': 'Dark',
       'map.open': 'Open camera', 'map.fail': 'The map didn’t load. Open it on Google Maps',
       'rec.high': 'Highest', 'rec.first': 'First', 'rec.west': 'Westernmost', 'rec.east': 'Easternmost', 'rec.north': 'Northernmost',
@@ -236,8 +238,8 @@
       'v.failHint': 'Try the time-lapse, or open the camera on meteolive.gr.',
       'v.noimg': 'The image isn’t available right now.',
       'v.meteo': 'Live stream on meteolive.gr', 'v.windy': 'History on Windy', 'v.blog': 'Old page',
-      'v.host': 'Hosted by', 'v.share': 'Link copied', 'v.retry': 'Retry',
-      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
+      'v.host': 'Hosted by', 'hc.label': 'Camera hosted by', 'hc.tel': 'Call', 'hc.dir': 'Directions', 'hc.site': 'Book / Website', 'hc.web': 'Website', 'hc.fb': 'Facebook', 'hc.google': 'Google', 'hc.book': 'Book', 'v.share': 'Link copied', 'v.retry': 'Retry',
+      'sun.rise': 'sunrise', 'sun.set': 'sunset', 'sun.golden': 'golden hour', 'sun.goldenNow': 'golden hour now', 'sun.tomorrow': 'tomorrow', 'moon.name': 'moon: rise – set', 'moon.riseTitle': 'Time and compass bearing of today\'s moonrise and moonset', 'f.range': 'view', 'sun.title': 'Golden hour: the warm, golden light just after sunrise and just before sunset', 'regions.link': 'Link',
       'f.dir': 'direction', 'f.alt': 'altitude', 'f.pop': 'residents', 'f.region': 'region',
       'card.live': 'LIVE', 'card.snap': 'IMAGE', 'st.on': 'ONLINE', 'st.off': 'OFFLINE', 'live.now': 'LIVE',
       'wx.title': 'Weather now', 'wx.hum': 'humidity', 'wx.wind': 'wind', 'wx.rain': 'rain today', 'wx.feels': 'feels like',
@@ -650,28 +652,40 @@
     box.innerHTML = `${wxIcon(w.kind)}<b>${deg(w.temp, w.station ? 1 : 0)}</b><span>${t('wx.' + w.kind)} · ${wind}</span>`;
   }
 
-  // Sunrise, sunset and golden hour for the open camera (sun.js, computed locally).
+  // One box for the Sun (sunrise–sunset, golden hour, compass degrees) and one for the Moon
+  // (moonrise / moonset time and degrees), both computed locally by sun.js / moon.js.
   function paintViewerSun() {
     const box = $('#vSun');
     const SUN = window.NHE_SUN;
+    const MOON = window.NHE_MOON;
     const cam = current;
     if (!box) return;
     if (!SUN || !cam || !cam.ll) { box.hidden = true; return; }
     const now = new Date();
     const hm = new Intl.DateTimeFormat(locale(), { timeZone: 'Europe/Athens', hour: '2-digit', minute: '2-digit', hour12: false });
+    const f = (d) => (d ? hm.format(d) : '–');
     const s = SUN.sunDay(cam.ll[0], cam.ll[1], now);
     // the golden hour that is on now or comes next (tomorrow morning after the evening one)
     let g = [s.morning, s.evening].find((r) => r && r[1] > now);
     let tomorrow = false;
     if (!g) { const n = SUN.sunDay(cam.ll[0], cam.ll[1], new Date(now.getTime() + 864e5)); g = n.morning; tomorrow = true; }
-    const icon = (k) => `<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true">${k === 'gold'
-      ? '<circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/>'
-      : `<path d="M12 ${k === 'rise' ? '13V4m-3.5 3.5L12 4l3.5 3.5' : '4v9m-3.5-3.5L12 13l3.5-3.5'}"/><path d="M5.6 15.6 4 14M18.4 15.6 20 14M2.5 19.5h19M7 19.5a5 5 0 0 1 10 0"/>`}</svg>`;
-    const cell = (k, time, label, cls = '') => `<div class="sunrow__c ${cls}">${icon(k)}<b>${time}</b><span>${label}</span></div>`;
-    box.title = t('sun.title');
-    box.innerHTML = cell('rise', s.sunrise ? hm.format(s.sunrise) : '–', t('sun.rise'))
-      + cell('set', s.sunset ? hm.format(s.sunset) : '–', t('sun.set'))
-      + cell('gold', g ? `${hm.format(g[0])}–${hm.format(g[1])}` : '–', s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` · ${t('sun.tomorrow')}` : ''), 'sunrow__c--gold' + (s.golden ? ' is-now' : ''));
+    const sunIcon = '<svg class="sunrow__i" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="15" r="4.5"/><path d="M12 5v2.5M5.2 8.6l1.8 1.8M18.8 8.6 17 10.4M2.5 19.5h19M3 15h2M19 15h2"/></svg>';
+    const moonIcon = '<svg class="sunrow__i sunrow__i--moon" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 4a7.5 7.5 0 1 0 6 11.6A8 8 0 0 1 14.5 4z"/></svg>';
+    const deg = (a) => (a != null ? `${Math.round(a)}°` : '–');
+    let html = `<div class="sunrow__c sunrow__c--sun${s.golden ? ' is-now' : ''}" title="${t('sun.title')}">${sunIcon}`
+      + `<b>${f(s.sunrise)}–${f(s.sunset)}</b>`
+      + `<small class="sunrow__deg">${t('sun.rise')} ${deg(s.riseAz)} · ${t('sun.set')} ${deg(s.setAz)}</small>`
+      + `<em class="sunrow__gold">${s.golden ? t('sun.goldenNow') : t('sun.golden') + (tomorrow ? ` (${t('sun.tomorrow')})` : '')} <i>${g ? `${f(g[0])}–${f(g[1])}` : '–'}</i></em></div>`;
+    if (MOON && MOON.moonDay) {
+      // local (Athens) midnight of today
+      const off = new Date(now.toLocaleString('en-US', { timeZone: 'Europe/Athens' })) - new Date(now.toLocaleString('en-US', { timeZone: 'UTC' }));
+      const day0 = new Date(Math.floor((now.getTime() + off) / 864e5) * 864e5 - off);
+      const m = MOON.moonDay(cam.ll[0], cam.ll[1], day0);
+      html += `<div class="sunrow__c" title="${t('moon.riseTitle')}">${moonIcon}`
+        + `<b>↑${f(m.rise && m.rise.date)} ↓${f(m.set && m.set.date)}</b>`
+        + `<small class="sunrow__deg">${t('sun.rise')} ${deg(m.rise && m.rise.az)} · ${t('sun.set')} ${deg(m.set && m.set.az)}</small></div>`;
+    }
+    box.innerHTML = html;
     box.hidden = false;
   }
 
@@ -938,7 +952,9 @@
     facts.innerHTML = '';
     const fact = (html, cls = '') => { const d = document.createElement('div'); d.className = 'fact ' + cls; d.innerHTML = html; facts.appendChild(d); };
     if (cam.dir != null) {
-      fact(`<div class="dial"><i class="needle"></i></div><b>${dirName(cam.dir)} · ${cam.dir}°</b><span>${t('f.dir')}</span>`, 'fact--compass');
+      // each camera sees about 100°: its bearing ±50°
+      const r0 = (cam.dir + 310) % 360, r1 = (cam.dir + 50) % 360;
+      fact(`<div class="dial" style="--dir:${cam.dir}deg"><i class="needle"></i></div><b>${dirName(cam.dir)} · ${cam.dir}°</b><span>${t('f.dir')}</span><small class="fact__sub">${t('f.range')} ${r0}°–${r1}°</small>`, 'fact--compass');
       requestAnimationFrame(() => requestAnimationFrame(() => {
         const n = $('.needle', facts);
         if (n) n.style.transform = `rotate(${cam.dir}deg)`;
@@ -965,7 +981,8 @@
       meta.appendChild(el);
     };
     if (cam.meteo) add(t('v.meteo') + ' ↗', meteoUrl(cam), cam.hls ? '' : 'primary');
-    if (cam.host && cam.host.name) {
+    paintHostCard(cam);
+    if (cam.host && cam.host.name && !cam.host.card) {
       const url = hostUrl(cam);
       add(`${t('v.host')}: ${cam.host.name}${url ? ' ↗' : ''}`, url, url ? 'host' : 'host host--text');
     }
@@ -989,6 +1006,42 @@
       b.addEventListener('click', () => showTab(k));
       tabs.appendChild(b);
     });
+  }
+
+  // Host card under the picture: logo, one line, Phone / Directions / Site (only for hosts with host.card)
+  function paintHostCard(cam) {
+    const box = $('#vHost');
+    const h = cam.host;
+    const c = h && h.card;
+    box.hidden = !c;
+    box.innerHTML = '';
+    if (!c) return;
+    const esc = (v) => String(v).replace(/[&<>"]/g, (ch) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[ch]));
+    const initials = h.name.split(/\s+/).slice(0, 2).map((w) => w[0]).join('').toUpperCase();
+    const icon = {
+      tel: '<svg viewBox="0 0 24 24"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 0 0 5 5L15 13l5 2v4a2 2 0 0 1-2 2A16 16 0 0 1 3 6a2 2 0 0 1 2-2"/></svg>',
+      dir: '<svg viewBox="0 0 24 24"><path d="M12 21s-7-6.2-7-11.5a7 7 0 0 1 14 0C19 14.8 12 21 12 21z"/><circle cx="12" cy="9.5" r="2.5"/></svg>',
+      site: '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3a14 14 0 0 1 0 18M12 3a14 14 0 0 0 0 18"/></svg>'
+    };
+    const btn = (k, href, ext) => `<a class="hostcard__btn${k === 'site' ? ' hostcard__btn--main' : ''}" href="${esc(href)}"${ext ? ' target="_blank" rel="noopener"' : ''}>${icon[k]}<span>${t('hc.' + (k === 'site' ? (c.btn || 'site') : k))}</span></a>`;
+    const maps = `https://www.google.com/maps/dir/?api=1&destination=${encodeURIComponent(c.maps || `${h.name} ${cam.name.el.split(' – ')[0]}`)}`;
+    box.innerHTML = `
+      <div class="hostcard__top">
+        <span class="hostcard__logo" data-i="${esc(initials)}">${c.logo ? `<img data-src="${esc(c.logo)}" alt="" onerror="this.remove()">` : ''}</span>
+        <div class="hostcard__txt">
+          <small>${t('hc.label')}</small>
+          <b>${esc(h.name)}</b>
+          ${c.desc ? `<p>${esc(L(c.desc))}</p>` : ''}
+        </div>
+      </div>
+      <div class="hostcard__btns">
+        ${c.tel ? btn('tel', 'tel:' + c.tel, false) : ''}
+        ${btn('dir', maps, true)}
+        ${h.url ? btn('site', h.url, true) : ''}
+      </div>`;
+    // the logo comes from the host's own site: fetch it only after the stream has had its head start
+    const img = box.querySelector('img[data-src]');
+    if (img) setTimeout(() => { if (img.isConnected) img.src = img.dataset.src; }, 2500);
   }
 
   function stopMedia() {
@@ -1224,6 +1277,219 @@
         try { await navigator.share({ title: shareTitle, url: shareUrl }); } catch { /* cancelled */ }
       } else copyShare();
     });
+  }
+
+  // ── Screenshot button: the current picture with the logo, camera name and time ──
+  // Live video: the frame on screen when the page plays it through hls.js; the phone's
+  // own player can't be read, so a hidden second copy of the stream gives the frame.
+  // Still image / time-lapse: the camera's latest image, fetched through /snap.
+  let shotUrl = null;
+  let shotFile = null;
+  let shotBusy = false;
+  const loadImage = (src) => new Promise((ok, fail) => {
+    const im = new Image();
+    im.crossOrigin = 'anonymous';
+    im.onload = () => ok(im);
+    im.onerror = fail;
+    im.src = src;
+  });
+  // a frame can be used only if the canvas is not tainted and the picture is not black
+  function frameOk(src, w, h) {
+    if (!w || !h) return false;
+    try {
+      const c = document.createElement('canvas');
+      c.width = 16; c.height = 9;
+      const g = c.getContext('2d', { willReadFrequently: true });
+      g.drawImage(src, 0, 0, 16, 9);
+      const d = g.getImageData(0, 0, 16, 9).data;
+      let sum = 0;
+      for (let i = 0; i < d.length; i += 4) sum += d[i] + d[i + 1] + d[i + 2];
+      return sum > 16 * 9 * 3 * 6;
+    } catch { return false; }
+  }
+  // a hidden copy of the stream that the page itself decodes, so its frames are readable
+  function streamFrame(url, ms = 12000) {
+    return new Promise((ok, fail) => {
+      const v = document.createElement('video');
+      v.muted = true; v.playsInline = true; v.autoplay = true;
+      v.crossOrigin = 'anonymous';
+      v.disableRemotePlayback = true;
+      v.setAttribute('aria-hidden', 'true');
+      v.style.cssText = 'position:fixed;left:0;top:0;width:4px;height:4px;opacity:.01;pointer-events:none';
+      let hls = null;
+      let over = false;
+      const end = (res) => {
+        if (over) return;
+        over = true;
+        clearTimeout(timer);
+        if (res) ok(res); else fail();
+        setTimeout(() => { if (hls) hls.destroy(); v.removeAttribute('src'); try { v.load(); } catch { /* noop */ } v.remove(); }, 0);
+      };
+      const timer = setTimeout(() => end(null), ms);
+      const grab = () => {
+        if (over) return;
+        if (!v.videoWidth) { setTimeout(grab, 200); return; }
+        const c = document.createElement('canvas');
+        c.width = v.videoWidth; c.height = v.videoHeight;
+        try {
+          c.getContext('2d').drawImage(v, 0, 0);
+          if (frameOk(c, c.width, c.height)) end(c); else setTimeout(grab, 400);
+        } catch { end(null); }
+      };
+      v.addEventListener('playing', () => setTimeout(grab, 300), { once: true });
+      document.body.appendChild(v);
+      const mse = window.MediaSource || window.ManagedMediaSource;
+      if (mse) {
+        loadHlsJs().then(() => {
+          if (over) return;
+          hls = new window.Hls({ lowLatencyMode: false, liveSyncDurationCount: 2, maxBufferLength: 6, capLevelToPlayerSize: false });
+          hls.on(window.Hls.Events.ERROR, (_, d) => { if (d.fatal) end(null); });
+          hls.on(window.Hls.Events.MANIFEST_PARSED, () => { v.play().catch(() => {}); });
+          hls.loadSource(url);
+          hls.attachMedia(v);
+        }, () => end(null));
+      } else if (v.canPlayType('application/vnd.apple.mpegurl')) {
+        v.src = url;
+        v.play().catch(() => {});
+      } else end(null);
+    });
+  }
+  async function stillFrame(cam) {
+    const srcs = [snapOf(cam), altSnapOf(cam)].filter(Boolean);
+    for (const s of srcs) {
+      try {
+        const im = await loadImage('/snap?u=' + encodeURIComponent(bust(s)));
+        if (im.naturalWidth) return im;
+      } catch { /* try the next one */ }
+    }
+    return null;
+  }
+  async function captureSource(cam) {
+    if (tab === 'live' && cam.hls) {
+      const v = $('#vMedia video');
+      if (v && v.readyState >= 2 && frameOk(v, v.videoWidth, v.videoHeight)) return { src: v, w: v.videoWidth, h: v.videoHeight };
+      try { const c = await streamFrame(cam.hls); return { src: c, w: c.width, h: c.height }; } catch { /* fall back to the still */ }
+    }
+    if (tab === 'image') {
+      const im = $('#vMedia > img');
+      if (im && im.complete && frameOk(im, im.naturalWidth, im.naturalHeight)) return { src: im, w: im.naturalWidth, h: im.naturalHeight };
+    }
+    const im = await stillFrame(cam);
+    return im ? { src: im, w: im.naturalWidth, h: im.naturalHeight, still: tab === 'live' } : null;
+  }
+  async function composeShot(cam, { src, w, h }) {
+    const k = Math.min(1, 1920 / w);
+    const W = Math.round(w * k), H = Math.round(h * k);
+    const c = document.createElement('canvas');
+    c.width = W; c.height = H;
+    const g = c.getContext('2d');
+    g.drawImage(src, 0, 0, W, H);
+    const u = Math.max(W, H * 16 / 9) / 100; // one hundredth of a 16:9 width
+    // caption band at the bottom
+    const band = Math.round(u * 9);
+    const grad = g.createLinearGradient(0, H - band * 1.6, 0, H);
+    grad.addColorStop(0, 'rgba(7,13,26,0)');
+    grad.addColorStop(1, 'rgba(7,13,26,.78)');
+    g.fillStyle = grad;
+    g.fillRect(0, H - band * 1.6, W, band * 1.6);
+    try { await document.fonts.load(`700 ${Math.round(u * 3)}px "Noto Serif Display"`); await document.fonts.load(`500 ${Math.round(u * 2)}px Commissioner`); } catch { /* system font */ }
+    const now = new Date();
+    const p2 = (n) => String(n).padStart(2, '0');
+    const when = `${p2(now.getDate())}.${p2(now.getMonth() + 1)}.${now.getFullYear()} · ${p2(now.getHours())}:${p2(now.getMinutes())}`;
+    const logoS = Math.round(u * 8);
+    const gap = Math.round(u * 2.2);
+    const maxText = W - gap * 3 - logoS;
+    g.textBaseline = 'alphabetic';
+    g.shadowColor = 'rgba(0,0,0,.6)';
+    g.shadowBlur = u * .8;
+    g.fillStyle = '#fff';
+    g.font = `700 ${Math.round(u * 3)}px "Noto Serif Display", Georgia, serif`;
+    g.fillText(L(cam.name), gap, H - gap - u * 2.6, maxText);
+    g.fillStyle = '#cdd6ec';
+    g.font = `500 ${Math.round(u * 1.9)}px Commissioner, system-ui, sans-serif`;
+    g.fillText(`${when} · northellaseyes.gr`, gap, H - gap, maxText);
+    // logo bottom-right, like on the still picture in the viewer
+    try {
+      const logo = await loadImage('/img/logo-256.webp');
+      const x = W - gap - logoS, y = H - gap - logoS, r = logoS / 2;
+      g.shadowColor = 'rgba(0,0,0,.55)';
+      g.shadowBlur = u * 1.2;
+      g.globalAlpha = .92;
+      g.beginPath(); g.arc(x + r, y + r, r + u * .35, 0, Math.PI * 2); g.fillStyle = '#fff'; g.fill();
+      g.shadowBlur = 0;
+      g.save(); g.beginPath(); g.arc(x + r, y + r, r, 0, Math.PI * 2); g.clip();
+      g.drawImage(logo, x, y, logoS, logoS);
+      g.restore();
+      g.globalAlpha = 1;
+    } catch { /* no logo */ }
+    return new Promise((ok) => c.toBlob(ok, 'image/jpeg', .92));
+  }
+  async function takeShot() {
+    const cam = current;
+    if (!cam || shotBusy) return;
+    shotBusy = true;
+    const btn = $('#vShot');
+    btn.classList.add('is-busy');
+    const dlg = $('#shot');
+    const img = $('#shotImg');
+    const note = $('#shotNote');
+    $('#shotTitle').textContent = t('shot.title');
+    $('#shotSaveText').textContent = t('shot.save');
+    $('#shotHint').textContent = t(IOS ? 'shot.hintIos' : 'shot.hint');
+    img.hidden = true;
+    $('#shotSave').disabled = true;
+    note.textContent = t('shot.wait');
+    note.hidden = false;
+    if (!dlg.open) dlg.showModal();
+    try {
+      const s = await captureSource(cam);
+      if (current !== cam || !dlg.open) return;
+      const blob = s && await composeShot(cam, s);
+      if (!blob) throw new Error('no frame');
+      const d = new Date();
+      const p2 = (n) => String(n).padStart(2, '0');
+      const name = `northellaseyes-${cam.id}-${d.getFullYear()}${p2(d.getMonth() + 1)}${p2(d.getDate())}-${p2(d.getHours())}${p2(d.getMinutes())}.jpg`;
+      if (shotUrl) URL.revokeObjectURL(shotUrl);
+      shotUrl = URL.createObjectURL(blob);
+      shotFile = new File([blob], name, { type: 'image/jpeg' });
+      img.src = shotUrl;
+      img.alt = L(cam.name);
+      img.hidden = false;
+      note.textContent = s.still ? t('shot.still') : '';
+      note.hidden = !s.still;
+      $('#shotSave').disabled = false;
+      // Android: one tap is enough, the photo is saved right away
+      if (ANDROID) saveShot();
+    } catch {
+      note.textContent = t('shot.fail');
+    } finally {
+      shotBusy = false;
+      btn.classList.remove('is-busy');
+    }
+  }
+  const ANDROID = /Android/i.test(navigator.userAgent);
+  const IOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (/Macintosh/.test(navigator.userAgent) && navigator.maxTouchPoints > 1);
+  // iPhone/iPad: only the system sheet («Save Image») can put a picture in Photos; everywhere else it downloads
+  async function saveShot() {
+    if (!shotFile) return;
+    const data = { files: [shotFile], title: shotFile.name };
+    if (IOS && navigator.canShare && navigator.canShare(data)) {
+      try { await navigator.share(data); return; } catch (e) { if (e && e.name === 'AbortError') return; }
+    }
+    const a = document.createElement('a');
+    a.href = shotUrl;
+    a.download = shotFile.name;
+    document.body.appendChild(a);
+    a.click();
+    a.remove();
+    if (ANDROID) $('#shotHint').textContent = '✓ ' + t('shot.saved');
+  }
+  function initShot() {
+    const dlg = $('#shot');
+    $('#vShot').addEventListener('click', takeShot);
+    $('#shotClose').addEventListener('click', () => dlg.close());
+    dlg.addEventListener('click', (e) => { if (e.target === dlg) dlg.close(); });
+    $('#shotSave').addEventListener('click', saveShot);
   }
 
   function toast(text) {
@@ -2173,6 +2439,7 @@
     $('#vFav').addEventListener('click', () => { if (current) toggleFav(current); });
     $('#vShare').addEventListener('click', () => { if (current) openShare(current); });
     initShare();
+    initShot();
 
     const io = 'IntersectionObserver' in window
       ? new IntersectionObserver((entries) => entries.forEach((en) => {

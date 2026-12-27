@@ -127,7 +127,7 @@ function camPage(c) {
     `<li><span>Περιοχή</span>${esc(c.area.el)}</li>`,
     `<li><span>Περιφέρεια</span><a href="${regionUrl(c.region)}">${esc(region.el)}</a></li>`,
     c.alt ? `<li><span>Υψόμετρο</span>${fmt(c.alt)} μ.</li>` : '',
-    c.dir != null ? `<li><span>Κοιτάζει προς</span>${c.dir}°</li>` : '',
+    c.dir != null ? `<li><span>Κοιτάζει προς</span>${c.dir}° (εύρος ${(c.dir + 310) % 360}°–${(c.dir + 50) % 360}°)</li>` : '',
     `<li><span>Εικόνα</span>${hasVideo(c) ? 'Ζωντανό βίντεο' : 'Φωτογραφία που ανανεώνεται'}</li>`
   ].join('');
   const near = c.ll
@@ -308,7 +308,7 @@ function camPageEn(c) {
     `<li><span>Area</span>${esc(c.area.en)}</li>`,
     `<li><span>Region</span><a href="${enRegionUrl(c.region)}">${esc(region.en)}</a></li>`,
     c.alt ? `<li><span>Altitude</span>${Number(c.alt).toLocaleString('en-GB')} m</li>` : '',
-    c.dir != null ? `<li><span>Facing</span>${DIRS_EN[Math.round(c.dir / 45) % 8]} · ${c.dir}°</li>` : '',
+    c.dir != null ? `<li><span>Facing</span>${DIRS_EN[Math.round(c.dir / 45) % 8]} · ${c.dir}° (view ${(c.dir + 310) % 360}°–${(c.dir + 50) % 360}°)</li>` : '',
     `<li><span>Picture</span>${hasVideo(c) ? 'Live video' : 'Photo that refreshes'}</li>`
   ].join('');
   const near = c.ll

@@ -42,8 +42,8 @@
   <link rel="preload" as="font" type="font/woff2" href="/fonts/commissioner-greek-7d3487.woff2" crossorigin>
   <link rel="preload" as="font" type="font/woff2" href="/fonts/noto-serif-display-greek-86ce46.woff2" crossorigin>
   <link rel="stylesheet" href="/fonts/fonts.css?v=1">
-  <link rel="stylesheet" href="/styles.css?v=20261215h">
-  <script>(function (d) { d.classList.add('js'); try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
+  <link rel="stylesheet" href="/styles.css?v=20261224a">
+  <script>(function (d) { d.classList.add('js'); try { var n = new Date(), m = n.getMonth(), q = location.search; if (/[?&]xmas=1/.test(q) || (!/[?&]xmas=0/.test(q) && ((m === 11) || (m === 0 && n.getDate() <= 7)))) d.classList.add('xmas'); } catch (e) {} try { if (sessionStorage.getItem('nhe-intro') === '1' || /^#(cam|perioxi)\//.test(location.hash) || matchMedia('(prefers-reduced-motion: reduce)').matches) d.classList.add('intro-seen'); } catch (e) {} })(document.documentElement);</script>
 </head>
 <body>
   <div class="intro" id="intro" aria-hidden="true">
@@ -51,6 +51,7 @@
       <span class="intro__ring"></span>
       <img src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="168" height="168" alt="" fetchpriority="high">
       <span class="intro__shutter"></span>
+      <img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true">
     </div>
     <span>Northellas<b>.eyes</b></span>
   </div>
@@ -60,7 +61,7 @@
   <header class="topbar" id="top">
     <div class="wrap topbar__inner">
       <a class="brand" href="#top" aria-label="Northellas.eyes">
-        <img class="brand__logo" src="/img/logo-128.webp" srcset="/img/logo-128.webp 1x, /img/logo-256.webp 2x" width="40" height="40" alt="">
+        <span class="hatted"><img class="brand__logo" src="/img/logo-128.webp" srcset="/img/logo-128.webp 1x, /img/logo-256.webp 2x" width="40" height="40" alt=""><img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true"></span>
         <span>Northellas<b>.eyes</b></span>
       </a>
       <nav class="nav" id="nav">
@@ -182,6 +183,7 @@
           <div class="cammap" id="camMap" role="region" aria-label="Χάρτης καμερών">
             <p class="cammap__msg" data-i18n="map.loading">Φόρτωση χάρτη…</p>
           </div>
+          <a class="map3d" href="/3d/"><span class="map3d__ico" aria-hidden="true">⛰</span><span class="map3d__txt"><b data-i18n="map.3d">Ο Όλυμπος σε 3D</b><small data-i18n="map.3dSub">Πέτα γύρω από το βουνό και δες τις κάμερες πάνω του</small></span><span class="map3d__go" aria-hidden="true">→</span></a>
           <h3 class="sub cammap__records" data-i18n="map.records">Ξεχωριστά σημεία του δικτύου</h3>
           <ul class="compass-list" id="dirList"></ul>
         </div>
@@ -367,7 +369,7 @@
   <footer class="footer">
     <div class="wrap footer__inner">
       <div class="footer__brand">
-        <span class="brand"><img class="brand__logo brand__logo--lg" src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="84" height="84" alt=""><span>Northellas<b>.eyes</b></span></span>
+        <span class="brand"><span class="hatted"><img class="brand__logo brand__logo--lg" src="/img/logo-256.webp" srcset="/img/logo-256.webp 1x, /img/logo-512.webp 2x" width="84" height="84" alt=""><img class="xmas-hat" src="/img/santa-hat.svg" width="120" height="100" alt="" aria-hidden="true"></span><span>Northellas<b>.eyes</b></span></span>
         <p data-i18n="footer.tag">Δωρεάν ενημέρωση για τις μετεωρολογικές συνθήκες στη Βόρεια Ελλάδα με live κάμερες.</p>
       </div>
       <nav class="footer__cams" aria-label="Κάμερες">
@@ -398,6 +400,7 @@
       <div class="viewer__actions">
         <button type="button" id="vFav" class="v-fav" aria-pressed="false"><svg viewBox="0 0 24 24"><path d="m12 3 2.7 5.6 6.1.9-4.4 4.3 1 6.1L12 17l-5.4 2.9 1-6.1-4.4-4.3 6.1-.9z"/></svg></button>
         <button type="button" id="vShare" aria-label="Share" title="Share"><svg viewBox="0 0 24 24"><circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="m8.6 13.5 6.8 4M15.4 6.5l-6.8 4"/></svg></button>
+        <button type="button" id="vShot" aria-label="Screenshot" title="Screenshot"><svg viewBox="0 0 24 24"><path d="M4 8a2 2 0 0 1 2-2h2l1.5-2h5L16 6h2a2 2 0 0 1 2 2v10a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
         <button type="button" id="vFull" aria-label="Fullscreen" title="Fullscreen"><svg viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></svg></button>
         <button type="button" id="vClose" aria-label="Close" title="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
       </div>
@@ -413,6 +416,7 @@
         <button type="button" class="v-emy" id="vEmy" hidden></button>
         <div class="facts" id="vFacts"></div>
         <div class="sunrow" id="vSun" hidden></div>
+        <div class="hostcard" id="vHost" hidden></div>
         <h3 data-i18n="v.view">Τι βλέπουμε;</h3>
         <p id="vView"></p>
         <h3 data-i18n="v.about">Επίσης…</h3>
@@ -469,6 +473,20 @@
     </div>
   </dialog>
 
+  <dialog class="qr shot" id="shot" aria-labelledby="shotTitle">
+    <div class="shot__head">
+      <strong id="shotTitle">Η φωτογραφία σου</strong>
+      <button type="button" class="qr__close" id="shotClose" aria-label="Close"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6 6 18"/></svg></button>
+    </div>
+    <div class="shot__pic"><img id="shotImg" alt="" hidden><p class="shot__note" id="shotNote"></p></div>
+    <div class="qr__body">
+      <div class="qr__actions shot__actions">
+        <button type="button" class="btn btn--primary" id="shotSave" disabled><svg viewBox="0 0 24 24"><path d="M12 4v11M7 10l5 5 5-5M5 20h14"/></svg> <span id="shotSaveText">Αποθήκευση</span></button>
+      </div>
+      <p class="qr__hint" id="shotHint"></p>
+    </div>
+  </dialog>
+
   <dialog class="emy propose" id="propose" aria-labelledby="prTitle">
     <div class="emy__top">
       <h2 id="prTitle"><span data-i18n="pr.title1">Μια κάμερα</span> <em data-i18n="pr.title2">στον τόπο σου;</em></h2>
@@ -504,10 +522,10 @@
 
   <div class="toast" id="toast" role="status"></div>
 
-  <script src="/cams.js?v=20261214a" defer></script>
+  <script src="/cams.js?v=20261222a" defer></script>
   <script src="/gallery.js?v=20261213a" defer></script>
-  <script src="/moon.js?v=20261010a" defer></script>
-  <script src="/sun.js?v=20261213a" defer></script>
-  <script src="/app.js?v=20261215e" defer></script>
+  <script src="/moon.js?v=20261222a" defer></script>
+  <script src="/sun.js?v=20261222a" defer></script>
+  <script src="/app.js?v=20261223d" defer></script>
 </body>
 </html>

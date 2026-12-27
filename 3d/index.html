@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>Όλυμπος 3D · όλες οι κάμερες της Βόρειας Ελλάδας σε 3D | Northellas.eyes</title>
+  <meta name="description" content="Πέτα γύρω από τον Όλυμπο σε 3D, δες κάθε κάμερα του Northellas.eyes ζωντανά πάνω στο βουνό και μπες μέσα της.">
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#070d1a">
+  <link rel="icon" href="/favicon.ico" sizes="any">
+  <link rel="apple-touch-icon" href="/img/apple-touch-icon.png">
+  <link rel="preconnect" href="https://server.arcgisonline.com" crossorigin>
+  <link rel="preconnect" href="https://s3.amazonaws.com" crossorigin>
+  <link rel="preconnect" href="https://tiles.openfreemap.org" crossorigin>
+  <link rel="preload" as="script" href="/3d/vendor/maplibre-gl.js?v=5.24.2">
+  <link rel="stylesheet" href="/fonts/fonts.css?v=1">
+  <link rel="stylesheet" href="/3d/vendor/maplibre-gl.css?v=5.24.2">
+  <link rel="stylesheet" href="/3d/olympus3d.css?v=19">
+</head>
+<body>
+  <div id="map" aria-label="Τρισδιάστατος χάρτης του Ολύμπου"></div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+
+  <!-- Opening title, shown while the camera flies in from high above -->
+  <div class="intro" id="intro" aria-hidden="true">
+    <p class="intro__eyebrow">Northellas.eyes παρουσιάζει</p>
+    <h1 class="intro__title">ΟΛΥΜΠΟΣ</h1>
+    <p class="intro__sub">Το βουνό των θεών, ζωντανά από <b id="introCount">11</b> κάμερες</p>
+    <p class="intro__skip">Άγγιξε για να ξεκινήσεις</p>
+  </div>
+
+  <header class="top">
+    <a class="top__back" href="/#map" aria-label="Πίσω στο northellaseyes.gr">
+      <img src="/img/logo-128.webp" width="34" height="34" alt="">
+    </a>
+    <div class="top__title">
+      <h1>Όλυμπος <span>3D</span></h1>
+      <p id="hint">Σύρε για να γυρίσεις · δύο δάχτυλα για κλίση</p>
+    </div>
+    <button class="top__btn" id="tour" type="button" aria-pressed="false">
+      <span class="ico" aria-hidden="true">▶</span><span class="lbl">Ξενάγηση</span>
+    </button>
+  </header>
+
+  <div class="chips">
+    <button class="chipline chipline--btn" id="skyChip" type="button" aria-label="Ώρα και φως στον Όλυμπο"></button>
+    <div class="chipline" id="summitChip" hidden></div>
+    <div class="tools">
+      <button class="tool" id="tRadar" type="button" aria-pressed="true">🌧 Ραντάρ <small></small></button>
+      <button class="tool" id="tBolt" type="button" aria-pressed="true">⚡ Κεραυνοί <small></small></button>
+      <button class="tool" id="tCompass" type="button" aria-pressed="false">🧭 Πυξίδα</button>
+      <button class="tool" id="tDrone" type="button" aria-pressed="false">🚁 Drone</button>
+      <button class="tool" id="tShot" type="button">📸 Καρτ-ποστάλ</button>
+    </div>
+  </div>
+
+  <div class="timep" id="timePanel" hidden>
+    <div class="timep__row"><b>Ο ήλιος στον Όλυμπο</b><button class="timep__x" id="timeClose" type="button" aria-label="Κλείσιμο">×</button></div>
+    <input type="range" id="timeRange" min="0" max="1439" step="5" aria-label="Ώρα της ημέρας">
+    <div class="timep__row"><small id="timeSun"></small><button class="timep__now" id="timeNow" type="button" hidden>↺ Τώρα</button></div>
+    <div class="timep__scale" aria-hidden="true"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div>
+  </div>
+
+  <aside class="card" id="card" hidden aria-live="polite">
+    <button class="card__close" id="cardClose" type="button" aria-label="Κλείσιμο">×</button>
+    <div class="card__head">
+      <h2 id="cardName"></h2>
+      <span class="card__wx" id="cardWx" hidden></span>
+    </div>
+    <p class="card__meta" id="cardMeta"></p>
+    <div class="card__acts">
+      <button class="btn btn--enter" id="cardEnter" type="button"><span aria-hidden="true">◉</span> Μπες στην κάμερα</button>
+      <a class="btn" id="cardLive" href="/">Άνοιξε στο site</a>
+      <button class="btn btn--icon" id="cardShare" type="button" aria-label="Κοινοποίηση">↗</button>
+    </div>
+  </aside>
+
+  <!-- "Inside the camera": after flying to the camera's own eye, its live picture opens as a screen over the 3D landscape -->
+  <section class="real" id="real" hidden aria-label="Η πραγματική εικόνα της κάμερας">
+    <div class="real__screen">
+      <div class="real__media" id="realMedia">
+        <img id="realImg" alt="">
+      </div>
+      <span class="real__tag" id="realTag">ΤΩΡΑ</span>
+    </div>
+    <div class="real__head">
+      <p class="real__name" id="realName"></p>
+      <p class="real__dir" id="realDir"></p>
+      <p class="real__tour" id="realTour" hidden></p>
+    </div>
+    <div class="real__bar">
+      <button class="btn btn--icon" id="realPrev" type="button" aria-label="Προηγούμενη κάμερα">‹</button>
+      <button class="btn" id="realBack" type="button">✕ Έξοδος</button>
+      <a class="btn btn--live" id="realSite" href="/">● Στο site</a>
+      <button class="btn btn--icon" id="realNext" type="button" aria-label="Επόμενη κάμερα">›</button>
+    </div>
+  </section>
+
+  <nav class="areas" id="areas" aria-label="Περιοχές"></nav>
+  <nav class="strip" id="strip" aria-label="Κάμερες της περιοχής"></nav>
+
+  <script src="/cams.js?v=demo3d"></script>
+  <script src="/sun.js?v=20261213a"></script>
+  <script src="/3d/vendor/maplibre-gl.js?v=5.24.2"></script>
+  <script src="/3d/olympus3d.js?v=19"></script>
+</body>
+</html>
